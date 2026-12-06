@@ -11,6 +11,7 @@ import 'package:picquery_app/src/utils/models_config.dart';
 import 'package:picquery_app/src/utils/toast_helper.dart';
 import 'package:picquery_app/src/utils/index_backup.dart';
 import 'package:picquery_app/src/utils/color_scheme.dart';
+import 'package:picquery_app/src/utils/adaptive_display.dart';
 import 'package:picquery_app/src/utils/localization.dart';
 import 'package:picquery_app/src/widgets/app_menu_button.dart';
 import 'package:picquery_app/src/pages/logs_page.dart';
@@ -30,6 +31,9 @@ class SettingsPage extends WatchingWidget {
     final resultLimit = watchValue((SearchManager m) => m.resultLimit);
     final autoUpdateIndexOnStartup = watchValue(
       (IndexingManager m) => m.autoUpdateIndexOnStartup,
+    );
+    final autoIndexNewPhotos = watchValue(
+      (IndexingManager m) => m.autoIndexNewPhotos,
     );
 
     return Scaffold(
@@ -112,6 +116,14 @@ class SettingsPage extends WatchingWidget {
                   value: autoUpdateIndexOnStartup,
                   onChanged: indexingManager.setAutoUpdateIndexOnStartup,
                 ),
+                if (isMobile)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.add_photo_alternate_outlined),
+                    title: Text(context.l10n.autoIndexNewPhotos),
+                    subtitle: Text(context.l10n.autoIndexNewPhotosDescription),
+                    value: autoIndexNewPhotos,
+                    onChanged: indexingManager.setAutoIndexNewPhotos,
+                  ),
                 _ReloadModelTile(),
               ],
             ),

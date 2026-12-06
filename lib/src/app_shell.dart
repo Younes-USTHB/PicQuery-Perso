@@ -32,6 +32,9 @@ class _AppShellState extends State<AppShell> {
     // Keep the update state current for the manage tab without interrupting
     // startup with success or error toasts.
     final indexing = indexingManager;
+    // Detect new photos within seconds (and index them if the user enabled
+    // it in Settings) instead of only at the next startup.
+    indexing.startWatchingGallery();
     unawaited(
       indexing.checkForUpdates(
         showToast: false,

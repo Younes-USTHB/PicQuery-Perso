@@ -84,16 +84,69 @@ Future<PathSelectionResult?> _pickAlbumOnMobile(BuildContext context) async {
 
 /// Loads an album again by its stable PhotoManager id, so an interrupted
 /// mobile index can continue without asking the user to select it again.
-Future<PathSelectionResult?> loadMobileAlbum(String albumId) async {
+///
+/// With a [context], a progress dialog is shown while the photos are listed.
+Future<PathSelectionResult?> loadMobileAlbum(
+  String albumId, {
+  BuildContext? context,
+}) async {
+  final album = await _findMobileAlbum(albumId);
+  if (album == null) return null;
+  if (context == null || !context.mounted) return _albumToSelection(album);
+  final imagePaths = await _withProgressDialog(
+    context,
+    (progress) => _collectImagePaths(album, progress: progress),
+  );
+  if (imagePaths.isEmpty) return null;
+  return PathSelectionResult(
+    path: album.id,
+    displayName: album.name,
+    imagePaths: imagePaths,
+  );
+}
+
+/// Paths of the photos of a mobile album added or modified since [since].
+/// Only those photos are listed, so this stays fast on huge albums.
+/// Returns null when the photo permission is missing.
+Future<List<String>?> loadMobileAlbumChangesSince(
+  String albumId,
+  DateTime since,
+) async {
+  final permission = await PhotoManager.requestPermissionExtend();
+  if (!permission.isAuth) return null;
+  final filter = FilterOptionGroup(
+    createTimeCond: DateTimeCond.def().copyWith(ignore: true),
+    updateTimeCond: DateTimeCond(
+      min: since,
+      max: DateTime.now().add(const Duration(days: 1)),
+    ),
+  );
+  final albums = await PhotoManager.getAssetPathList(
+    type: RequestType.image,
+    hasAll: true,
+    filterOption: filter,
+  );
+  // An album with no recent photo is simply not listed.
+  final album = albums.where((item) => item.id == albumId).firstOrNull;
+  if (album == null) return const <String>[];
+  return _collectImagePaths(album);
+}
+
+/// Number of photos currently in a mobile album, without listing them.
+/// Cheap enough to run after every pause and at startup.
+Future<int?> mobileAlbumAssetCount(String albumId) async {
+  final album = await _findMobileAlbum(albumId);
+  return album?.assetCountAsync;
+}
+
+Future<AssetPathEntity?> _findMobileAlbum(String albumId) async {
   final permission = await PhotoManager.requestPermissionExtend();
   if (!permission.isAuth) return null;
   final albums = await PhotoManager.getAssetPathList(
     type: RequestType.image,
     hasAll: true,
   );
-  final album = albums.where((item) => item.id == albumId).firstOrNull;
-  if (album == null) return null;
-  return _albumToSelection(album);
+  return albums.where((item) => item.id == albumId).firstOrNull;
 }
 
 /// Finds the Android DCIM album (usually named DCIM or Camera) and loads it.

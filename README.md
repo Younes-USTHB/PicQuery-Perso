@@ -34,7 +34,21 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 - **Mise à jour** : la détection des photos supprimées comparait chaque photo à toute la liste (des milliards d'opérations pour 50 000 photos) ; elle utilise maintenant une recherche instantanée. La suppression en base se fait par paquets de 500 pour rester sous la limite de SQLite.
 - **Dossiers illisibles** : un sous-dossier système ou caché illisible n'interrompt plus l'indexation de tout l'album.
 
-### 4. Spécifique à cette version perso
+### 4. Reprise de l'indexation
+
+- **Photos illisibles mémorisées** : une photo qui échoue (fichier abîmé, format non pris en charge) est notée dans une table `failed_images` avec sa date de modification. Elle n'est plus réessayée à chaque reprise (sauf si le fichier change), et l'album peut enfin être marqué complet. Avant, le compteur reculait à chaque reprise et l'album restait « incomplet » pour toujours.
+- **Rien n'est perdu à la pause** : les photos déjà analysées sont enregistrées avant de s'arrêter (avant, jusqu'à 10 photos étaient jetées à chaque pause).
+- **Vérification légère après une pause** : on compare seulement le nombre de photos de l'album, au lieu de relister tout l'album en silence.
+- **« Continuer » affiche la progression** du chargement de l'album, et un double appui ne lance plus deux chargements.
+
+### 5. Nouvelles photos
+
+- **Mise à jour incrémentale** : pour un album déjà complet, seules les photos ajoutées depuis la dernière indexation sont listées (filtre sur la date de modification) et analysées. Une nouvelle photo est indexée en quelques secondes, même dans un album de 50 000 photos, au lieu de relister l'album entier. Si des photos ont été supprimées, l'album est resynchronisé en entier.
+- **Le bouton de mise à jour fonctionne sur Android** : il passait par une fonction prévue pour les dossiers d'ordinateur, qui ignorait les albums du téléphone.
+- **Détection rapide** : l'appli écoute les changements de la galerie et vérifie aussi au retour au premier plan, au lieu de ne vérifier qu'au démarrage.
+- **Option « Index new photos automatically »** (Paramètres, désactivée par défaut) : si elle est activée, les nouvelles photos sont indexées dès qu'elles apparaissent pendant que PicQuery est ouvert. Sinon, elles sont seulement signalées comme mise à jour disponible.
+
+### 6. Spécifique à cette version perso
 
 - Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
 - Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
@@ -49,11 +63,14 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 | `lib/src/utils/background_indexing.dart` | Côté Dart : démarre / met à jour / arrête le service |
 | `lib/src/managers/indexing_manager.dart` | Branche le service sur le début, la progression, la fin et la pause de l'indexation |
 | `lib/src/utils/index_backup.dart` | Export (`VACUUM INTO`) et import (remplacement au démarrage) de l'index |
-| `lib/src/engine/db.dart` | `exportTo()`, liaison des photos déjà indexées en une transaction, suppression par paquets |
+| `lib/src/engine/db.dart` | `exportTo()`, table `failed_images`, liaison des photos déjà indexées en une transaction, suppression par paquets |
 | `lib/src/utils/app_startup.dart` | Applique un import en attente avant d'ouvrir la base |
 | `lib/src/pages/settings_page.dart` | Les deux entrées Export / Import |
 | `lib/src/utils/path_selector.dart` | Chargement des albums par paquets, chemins sans requête par photo, fenêtre de progression |
-| `lib/src/engine/indexer.dart` | Préparation par lots sans figer l'interface, comparaisons rapides, dossiers illisibles ignorés |
+| `lib/src/engine/indexer.dart` | Préparation par lots, échecs mémorisés, sauvegarde à la pause, mode incrémental, dossiers illisibles ignorés |
+| `lib/src/managers/indexing_manager.dart` | Reprise, mise à jour incrémentale, écoute de la galerie, option d'indexation auto |
+| `lib/src/stores/settings_store.dart` | Réglage « Index new photos automatically » |
+| `lib/src/app_shell.dart` | Démarre l'écoute de la galerie |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
 
 L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.

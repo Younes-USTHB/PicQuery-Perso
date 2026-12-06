@@ -5,6 +5,8 @@ import 'package:logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:picquery_app/src/engine/api.dart';
 import 'package:picquery_app/src/engine/api.dart' as api;
+import 'package:picquery_app/src/engine/db.dart';
+import 'package:photo_manager/photo_manager.dart';
 import 'package:picquery_app/src/managers/album_manager.dart';
 import 'package:picquery_app/src/utils/path_selector.dart';
 import 'package:picquery_app/src/utils/adaptive_display.dart';
@@ -23,6 +25,16 @@ class IndexingManager extends ChangeNotifier {
   final autoUpdateIndexOnStartup = ValueNotifier<bool>(
     SettingsStore.getAutoUpdateIndexOnStartup(),
   );
+
+  /// When on, photos that appear while the app runs are indexed right away;
+  /// when off they are only flagged as an available update.
+  final autoIndexNewPhotos = ValueNotifier<bool>(
+    SettingsStore.getAutoIndexNewPhotos(),
+  );
+  Timer? _galleryChangeDebounce;
+  bool _isWatchingGallery = false;
+  bool _galleryChangedWhileBusy = false;
+  AppLifecycleListener? _lifecycleListener;
 
   bool isIndexing = false;
   DateTime? startTime;
@@ -65,6 +77,7 @@ class IndexingManager extends ChangeNotifier {
   Set<String> _activeAlbumPaths = const {};
   bool _isPausing = false;
   bool _isAddingAlbum = false;
+  bool _isLoadingAlbum = false;
   Future<void>? _pauseFuture;
   Timer? _upToDateResetTimer;
 
@@ -187,6 +200,10 @@ class IndexingManager extends ChangeNotifier {
     try {
       await albumManager.reload();
       await checkForUpdates(showToast: false);
+      if (_galleryChangedWhileBusy) {
+        _galleryChangedWhileBusy = false;
+        _scheduleGalleryCheck(const Duration(seconds: 3));
+      }
     } catch (error, stackTrace) {
       Logger(
         'IndexingManager',
@@ -203,6 +220,7 @@ class IndexingManager extends ChangeNotifier {
     int alreadyIndexed = 0,
     List<String>? imagePaths,
     bool isUpdate = false,
+    bool incremental = false,
     VoidCallback? onDone,
     void Function(Object error)? onError,
   }) {
@@ -221,6 +239,7 @@ class IndexingManager extends ChangeNotifier {
         displayName: displayName,
         imagePaths: imagePaths,
         isUpdate: isUpdate,
+        incremental: incremental,
       );
     } else {
       stream = api.indexAlbum(albumPath: path, isUpdate: isUpdate);
@@ -294,13 +313,14 @@ class IndexingManager extends ChangeNotifier {
       // asset count here; pressing continue performs the full path-level sync.
       if (isMobile) {
         await albumManager.reload();
+        // Only the photo count is compared: listing every photo of a big
+        // album here took minutes after each pause.
         for (final album in albumManager.albums.value) {
-          final selection = await loadMobileAlbum(album.albumPath);
-          if (selection != null &&
-              selection.imagePaths!.length != album.imageCount) {
+          final count = await mobileAlbumAssetCount(album.albumPath);
+          if (count == null) continue;
+          if (count != album.totalImageCount || !album.isIndexComplete) {
             updatePaths.add(album.albumPath);
-            final pending = (selection.imagePaths!.length - album.imageCount)
-                .abs();
+            final pending = (count - album.imageCount).abs();
             updateCounts[album.albumPath] = pending;
             totalNew += pending;
           }
@@ -344,12 +364,60 @@ class IndexingManager extends ChangeNotifier {
     await SettingsStore.setAutoUpdateIndexOnStartup(enabled);
   }
 
+  Future<void> setAutoIndexNewPhotos(bool enabled) async {
+    autoIndexNewPhotos.value = enabled;
+    await SettingsStore.setAutoIndexNewPhotos(enabled);
+    if (enabled) _scheduleGalleryCheck(const Duration(seconds: 1));
+  }
+
+  /// Listens for gallery changes (new photo taken, downloaded, deleted) and
+  /// for the app coming back to the foreground, so new photos are detected
+  /// within seconds instead of only at the next startup.
+  void startWatchingGallery() {
+    if (!isMobile || _isWatchingGallery) return;
+    _isWatchingGallery = true;
+    PhotoManager.addChangeCallback((_) => _scheduleGalleryCheck());
+    unawaited(PhotoManager.startChangeNotify());
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => _scheduleGalleryCheck(const Duration(seconds: 2)),
+    );
+  }
+
+  /// Debounced: a burst of changes (several photos at once) triggers one
+  /// check.
+  void _scheduleGalleryCheck([Duration delay = const Duration(seconds: 8)]) {
+    _galleryChangeDebounce?.cancel();
+    _galleryChangeDebounce = Timer(delay, () {
+      if (isIndexing ||
+          _isPausing ||
+          _isLoadingAlbum ||
+          albumUpdateStatus == .checking) {
+        // Checked again once the current task has finished.
+        _galleryChangedWhileBusy = true;
+        return;
+      }
+      unawaited(
+        checkForUpdates(
+          showToast: false,
+          updateAutomatically: autoIndexNewPhotos.value,
+        ),
+      );
+    });
+  }
+
   void startUpdateIndexing({
     VoidCallback? onDone,
     void Function(Object error)? onError,
   }) {
     if (isIndexing || _isPausing || albumUpdateStatus == .checking) return;
     final pathsBeingUpdated = updateAvailableAlbumPaths;
+    // Mobile albums are MediaStore collections: the engine's folder-based
+    // update pass cannot see them, so this button used to do nothing for
+    // them. Update each one through the mobile path instead.
+    if (isMobile) {
+      unawaited(_runMobileUpdates(pathsBeingUpdated.toList(), onDone));
+      return;
+    }
     start('增量更新');
     _activeAlbumPaths = pathsBeingUpdated;
     _pausedAlbumPaths.removeAll(pathsBeingUpdated);
@@ -402,7 +470,10 @@ class IndexingManager extends ChangeNotifier {
     _subscription?.cancel();
     _upToDateResetTimer?.cancel();
     _navigateToManageTabController.close();
+    _galleryChangeDebounce?.cancel();
+    _lifecycleListener?.dispose();
     autoUpdateIndexOnStartup.dispose();
+    autoIndexNewPhotos.dispose();
     super.dispose();
   }
 
@@ -485,10 +556,125 @@ class IndexingManager extends ChangeNotifier {
     );
   }
 
+  /// Album card action: resumes an interrupted index, or adds new photos to
+  /// a complete one.
   Future<void> continueIndexing(Album album, {BuildContext? context}) async {
+    if (isMobile &&
+        album.isIndexComplete &&
+        !isAlbumPaused(album.albumPath)) {
+      await updateMobileAlbum(album, context: context);
+      return;
+    }
+    await _resumeAlbum(album, context: context);
+  }
+
+  /// Adds the photos that appeared in a complete mobile album since its last
+  /// index. Only those photos are listed and encoded, so a new photo is in
+  /// the index within seconds even in a 50,000-photo album. Falls back to a
+  /// full resynchronisation when photos were removed or the album was not
+  /// complete. Completes when indexing has finished.
+  Future<void> updateMobileAlbum(Album album, {BuildContext? context}) async {
+    if (isIndexing || _isPausing || _isLoadingAlbum) return;
+    final count = await mobileAlbumAssetCount(album.albumPath);
+    if (count != null &&
+        album.isIndexComplete &&
+        count >= album.totalImageCount) {
+      List<String>? changed;
+      _isLoadingAlbum = true;
+      try {
+        changed = await loadMobileAlbumChangesSince(
+          album.albumPath,
+          // A margin covers clock rounding and photos saved during the run.
+          DateTime.fromMillisecondsSinceEpoch((album.indexedAt - 300) * 1000),
+        );
+      } finally {
+        _isLoadingAlbum = false;
+      }
+      if (changed != null && changed.isNotEmpty) {
+        // Drop photos already indexed or already known to fail (the date
+        // window overlaps the previous run on purpose).
+        final indexed = Db.instance.getIndexedFilePaths(album.id).toSet();
+        final failed = Db.instance.getFailedImages(album.id);
+        changed = changed
+            .where(
+              (path) => !indexed.contains(path) && !failed.containsKey(path),
+            )
+            .toList();
+      }
+      if (changed != null && changed.isNotEmpty) {
+        final newPhotos = changed;
+        await _runAndWait(
+          (onDone, onError) => startIndexing(
+            album.albumPath,
+            album.displayName ?? album.albumPath,
+            alreadyIndexed: album.imageCount,
+            imagePaths: newPhotos,
+            isUpdate: true,
+            incremental: true,
+            onDone: onDone,
+            onError: onError,
+          ),
+        );
+        return;
+      }
+      // Nothing new and no photo removed: already up to date. (A count above
+      // the total can also come from photos without a readable file, which a
+      // full resync would not fix either.)
+      if (changed != null) {
+        await albumManager.reload();
+        return;
+      }
+    }
+    if (context != null && !context.mounted) context = null;
+    await _resumeAlbum(album, context: context);
+  }
+
+  Future<void> _runMobileUpdates(
+    List<String> albumPaths,
+    VoidCallback? onDone,
+  ) async {
+    for (final path in albumPaths) {
+      final album = albumManager.albums.value
+          .where((item) => item.albumPath == path)
+          .firstOrNull;
+      if (album == null) continue;
+      if (album.isIndexComplete && !isAlbumPaused(path)) {
+        await updateMobileAlbum(album);
+      } else {
+        await _resumeAlbum(album);
+      }
+    }
+    onDone?.call();
+  }
+
+  /// Starts an indexing task through [start] and completes when it ends.
+  Future<void> _runAndWait(
+    void Function(VoidCallback onDone, void Function(Object) onError) start,
+  ) {
+    final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    start(finish, (_) => finish());
+    if (!isIndexing) finish();
+    return done.future;
+  }
+
+  /// Lists the whole album again and indexes everything still missing.
+  Future<void> _resumeAlbum(Album album, {BuildContext? context}) async {
+    if (isIndexing || _isPausing || _isLoadingAlbum) return;
     PathSelectionResult? selection;
     if (isMobile) {
-      selection = await loadMobileAlbum(album.albumPath);
+      _isLoadingAlbum = true;
+      try {
+        selection = await loadMobileAlbum(
+          album.albumPath,
+          context: context != null && context.mounted ? context : null,
+        );
+      } finally {
+        _isLoadingAlbum = false;
+      }
       if (selection == null) {
         if (context != null && context.mounted) {
           Toast.showMessage(context.l10n.albumUnavailableReAdd);
@@ -496,19 +682,25 @@ class IndexingManager extends ChangeNotifier {
         return;
       }
     }
-    startIndexing(
-      album.albumPath,
-      selection?.displayName ?? album.albumPath,
-      alreadyIndexed: album.imageCount,
-      imagePaths: selection?.imagePaths,
-      isUpdate: true,
-      onDone: () => albumManager.reload(),
-      onError: (error) {
-        if (context != null && context.mounted) {
-          Toast.showMessage(context.l10n.indexingError(error));
-        }
-        albumManager.reload();
-      },
+    await _runAndWait(
+      (onDone, onError) => startIndexing(
+        album.albumPath,
+        selection?.displayName ?? album.albumPath,
+        alreadyIndexed: album.imageCount,
+        imagePaths: selection?.imagePaths,
+        isUpdate: true,
+        onDone: () {
+          albumManager.reload();
+          onDone();
+        },
+        onError: (error) {
+          if (context != null && context.mounted) {
+            Toast.showMessage(context.l10n.indexingError(error));
+          }
+          albumManager.reload();
+          onError(error);
+        },
+      ),
     );
   }
 

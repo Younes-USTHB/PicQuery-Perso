@@ -181,6 +181,8 @@
   "importIndexReadyMessage": "The current index will be replaced the next time the app starts. Photos that are already indexed will be skipped and only new ones will be added. Close the app now?",
   "importLater": "Later",
   "closeApp": "Close app",
+  "autoIndexNewPhotos": "Index new photos automatically",
+  "autoIndexNewPhotosDescription": "Add new photos to the index as soon as they appear while PicQuery is open. Off: they are only marked as an update.",
   "preparingAlbum": "Preparing album… {current} / {total}",
   "@preparingAlbum": {"placeholders": {"current": {}, "total": {}}},
   "dropFolderRequired": "Please drop a folder",

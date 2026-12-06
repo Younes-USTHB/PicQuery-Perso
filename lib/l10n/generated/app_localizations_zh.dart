@@ -532,6 +532,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String get autoIndexNewPhotos => '自动索引新照片';
+
+  @override
+  String get autoIndexNewPhotosDescription =>
+      'PicQuery 打开时出现的新照片会立即加入索引。关闭时仅标记为可更新。';
+
+  @override
   String preparingAlbum(Object current, Object total) {
     return '正在准备相册… $current / $total';
   }
@@ -1225,6 +1232,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String get autoIndexNewPhotos => '自動索引新照片';
+
+  @override
+  String get autoIndexNewPhotosDescription =>
+      'PicQuery 開啟時出現的新照片會立即加入索引。關閉時僅標記為可更新。';
 
   @override
   String preparingAlbum(Object current, Object total) {
