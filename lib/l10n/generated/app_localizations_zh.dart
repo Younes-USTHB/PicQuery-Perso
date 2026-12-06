@@ -532,6 +532,96 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String loadMoreShort(Object count) {
+    return '再加载 $count 个';
+  }
+
+  @override
+  String resultCountRange(Object min, Object max) {
+    return '介于 $min 和 $max 之间';
+  }
+
+  @override
+  String get loadMoreResults => '到底部时加载更多结果';
+
+  @override
+  String loadMoreResultsDescription(Object count) {
+    return '每次滚动到列表底部时再加载 $count 个结果。';
+  }
+
+  @override
+  String resultsCount(Object count) {
+    return '$count 个结果';
+  }
+
+  @override
+  String resultsShown(Object shown, Object total) {
+    return '显示 $shown / $total';
+  }
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get sortRelevance => '相关度';
+
+  @override
+  String get sortDate => '日期';
+
+  @override
+  String get sortFileName => '文件名';
+
+  @override
+  String get sortAlbum => '相册';
+
+  @override
+  String get reverseOrder => '反向排序';
+
+  @override
+  String get displayOptions => '显示';
+
+  @override
+  String get viewList => '列表';
+
+  @override
+  String viewGridColumns(Object count) {
+    return '每行 $count 个';
+  }
+
+  @override
+  String get filters => '筛选';
+
+  @override
+  String get filterPeriod => '时间';
+
+  @override
+  String get filterMinScore => '最低分数';
+
+  @override
+  String filterMinScoreValue(Object value) {
+    return '最佳结果的 $value%';
+  }
+
+  @override
+  String get resetFilters => '重置';
+
+  @override
+  String loadMoreButton(Object count) {
+    return '再加载 $count 个（列表将重新排序）';
+  }
+
+  @override
+  String resultsAdded(Object count) {
+    return '已添加 $count 个结果';
+  }
+
+  @override
+  String get endOfResults => '没有更多结果';
+
+  @override
+  String get newResultBadge => '新';
+
+  @override
   String get backgroundNotificationsOff =>
       'PicQuery 的通知已关闭：后台索引仍会继续，但进度通知不会显示。可在 Android 设置中开启。';
 
@@ -1247,6 +1337,96 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String loadMoreShort(Object count) {
+    return '再載入 $count 個';
+  }
+
+  @override
+  String resultCountRange(Object min, Object max) {
+    return '介於 $min 和 $max 之間';
+  }
+
+  @override
+  String get loadMoreResults => '到底部時載入更多結果';
+
+  @override
+  String loadMoreResultsDescription(Object count) {
+    return '每次捲動到列表底部時再載入 $count 個結果。';
+  }
+
+  @override
+  String resultsCount(Object count) {
+    return '$count 個結果';
+  }
+
+  @override
+  String resultsShown(Object shown, Object total) {
+    return '顯示 $shown / $total';
+  }
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get sortRelevance => '相關度';
+
+  @override
+  String get sortDate => '日期';
+
+  @override
+  String get sortFileName => '檔案名稱';
+
+  @override
+  String get sortAlbum => '相簿';
+
+  @override
+  String get reverseOrder => '反向排序';
+
+  @override
+  String get displayOptions => '顯示';
+
+  @override
+  String get viewList => '列表';
+
+  @override
+  String viewGridColumns(Object count) {
+    return '每行 $count 個';
+  }
+
+  @override
+  String get filters => '篩選';
+
+  @override
+  String get filterPeriod => '時間';
+
+  @override
+  String get filterMinScore => '最低分數';
+
+  @override
+  String filterMinScoreValue(Object value) {
+    return '最佳結果的 $value%';
+  }
+
+  @override
+  String get resetFilters => '重設';
+
+  @override
+  String loadMoreButton(Object count) {
+    return '再載入 $count 個（列表將重新排序）';
+  }
+
+  @override
+  String resultsAdded(Object count) {
+    return '已新增 $count 個結果';
+  }
+
+  @override
+  String get endOfResults => '沒有更多結果';
+
+  @override
+  String get newResultBadge => '新';
 
   @override
   String get backgroundNotificationsOff =>

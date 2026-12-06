@@ -1047,6 +1047,150 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @loadMoreShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Load {count} more'**
+  String loadMoreShort(Object count);
+
+  /// No description provided for @resultCountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}'**
+  String resultCountRange(Object min, Object max);
+
+  /// No description provided for @loadMoreResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more results at the end'**
+  String get loadMoreResults;
+
+  /// No description provided for @loadMoreResultsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {count} more results each time you reach the end of the list.'**
+  String loadMoreResultsDescription(Object count);
+
+  /// No description provided for @resultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results'**
+  String resultsCount(Object count);
+
+  /// No description provided for @resultsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} shown'**
+  String resultsShown(Object shown, Object total);
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortRelevance.
+  ///
+  /// In en, this message translates to:
+  /// **'Relevance'**
+  String get sortRelevance;
+
+  /// No description provided for @sortDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get sortDate;
+
+  /// No description provided for @sortFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get sortFileName;
+
+  /// No description provided for @sortAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get sortAlbum;
+
+  /// No description provided for @reverseOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse order'**
+  String get reverseOrder;
+
+  /// No description provided for @displayOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get displayOptions;
+
+  /// No description provided for @viewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// No description provided for @viewGridColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} per row'**
+  String viewGridColumns(Object count);
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get filterPeriod;
+
+  /// No description provided for @filterMinScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum score'**
+  String get filterMinScore;
+
+  /// No description provided for @filterMinScoreValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}% of the best match'**
+  String filterMinScoreValue(Object value);
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetFilters;
+
+  /// No description provided for @loadMoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Load {count} more (the list will be re-sorted)'**
+  String loadMoreButton(Object count);
+
+  /// No description provided for @resultsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} results added'**
+  String resultsAdded(Object count);
+
+  /// No description provided for @endOfResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No more results'**
+  String get endOfResults;
+
+  /// No description provided for @newResultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newResultBadge;
+
   /// No description provided for @backgroundNotificationsOff.
   ///
   /// In en, this message translates to:

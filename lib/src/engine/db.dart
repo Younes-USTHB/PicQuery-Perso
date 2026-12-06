@@ -642,6 +642,40 @@ class Db {
     );
   }
 
+  /// Metadata shown with a search result, including the name of the first
+  /// album that contains the image.
+  ({
+    String filePath,
+    String fileName,
+    int fileSize,
+    int modifiedTime,
+    int width,
+    int height,
+    String? album,
+  })?
+  getImageDetailsById(int id) {
+    final rows = _conn.select(
+      'SELECT i.file_path, i.file_name, i.file_size, i.modified_time, '
+      'i.width, i.height, '
+      '(SELECT COALESCE(NULLIF(f.display_name, \'\'), f.folder_path) '
+      'FROM folder_images fi JOIN folders f ON f.id = fi.folder_id '
+      'WHERE fi.image_id = i.id ORDER BY f.id LIMIT 1) AS album '
+      'FROM images i WHERE i.id = ?1',
+      [id],
+    );
+    if (rows.isEmpty) return null;
+    final row = rows.first;
+    return (
+      filePath: row['file_path'] as String,
+      fileName: row['file_name'] as String,
+      fileSize: row['file_size'] as int,
+      modifiedTime: row['modified_time'] as int,
+      width: row['width'] as int,
+      height: row['height'] as int,
+      album: row['album'] as String?,
+    );
+  }
+
   /// Get total image count across all folders.
   int getTotalImageCount() {
     final rows = _conn.select('SELECT COUNT(*) AS c FROM images');

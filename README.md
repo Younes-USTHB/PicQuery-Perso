@@ -62,7 +62,17 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 - **File d'attente** : appuyer sur Continuer (▶) pendant qu'un autre album s'indexe met l'album en attente (icône ⏳, « Queued »). Il démarre automatiquement quand l'album en cours se termine ou est mis en pause. L'icône ⏳ ou le menu le retire de la file.
 - Mettre en pause l'album en cours lance l'album suivant de la file.
 
-### 7. Spécifique à cette version perso
+### 7. Résultats de recherche
+
+- **Nombre de résultats libre** (1 à 1 000) : dans les Paramètres ou directement depuis la barre des résultats (la recherche est relancée avec ce nombre).
+- **« Load more results at the end »** (option, désactivée par défaut) : ajoute des résultats par paquets de la taille choisie, jusqu'à 5 000. En tri par pertinence normal, ils se chargent tout seuls en arrivant en bas. Dans les autres tris, un bouton « Load N more (the list will be re-sorted) » les ajoute : la liste est retriée, la vue reste sur la même photo, et les nouvelles photos portent un badge « New » quelques secondes.
+- **Texte sous chaque image** : rang et score relatif (`#12 · 87%`, 100 % = meilleur résultat de la recherche), album et date. En mode liste : nom du fichier, album, date, résolution et taille.
+- **Affichage** : liste, ou 1 à 6 images par ligne ; pincer l'écran change le nombre de colonnes. Le choix est mémorisé.
+- **Tri** : pertinence, date, nom de fichier (tri naturel : IMG_2 avant IMG_10) ou album ; le bouton ⇅ inverse n'importe quel tri. Mémorisé.
+- **Filtres** (sur les résultats chargés) : albums, période (7 jours, 30 jours, 1 an), score minimum.
+- **Barre de défilement** à droite, qu'on peut attraper et faire glisser, avec une bulle `#250 / 500` pendant le défilement.
+
+### 8. Spécifique à cette version perso
 
 - Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
 - Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
@@ -86,6 +96,9 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 | `lib/src/widgets/album_grid_card.dart`, `lib/src/pages/album_manage_page.dart` | Menu pause / reprise / retirer de la file, état « Queued » |
 | `lib/src/stores/settings_store.dart` | Réglage « Index new photos automatically » |
 | `lib/src/app_shell.dart` | Démarre l'écoute de la galerie |
+| `lib/src/pages/search_results_page.dart`, `lib/src/widgets/search_results_view.dart` | Barre d'outils, tri, filtres, affichage liste / colonnes, textes, barre de défilement, chargement de résultats supplémentaires |
+| `lib/src/managers/search_manager.dart`, `lib/src/widgets/result_count_dialog.dart` | Nombre de résultats libre, réglages d'affichage et de tri mémorisés |
+| `lib/src/engine/api.dart`, `lib/src/engine/models.dart` | Infos des résultats (album, date, taille, résolution), `searchMoreResults()` |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
 
 L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.

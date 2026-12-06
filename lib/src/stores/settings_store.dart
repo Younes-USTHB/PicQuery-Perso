@@ -71,6 +71,48 @@ class SettingsStore {
     await _box.put(_searchResultLimitKey, limit);
   }
 
+  // ---- Search results display (PicQuery Perso) ----
+
+  static const String _loadMoreResultsKey = 'search_load_more';
+  static const String _resultsViewModeKey = 'search_view_mode';
+  static const String _resultsGridColumnsKey = 'search_grid_columns';
+  static const String _resultsSortFieldKey = 'search_sort_field';
+  static const String _resultsSortReversedKey = 'search_sort_reversed';
+
+  static bool getLoadMoreResults() =>
+      _box.get(_loadMoreResultsKey, defaultValue: false) == true;
+  static Future<void> setLoadMoreResults(bool value) =>
+      _box.put(_loadMoreResultsKey, value);
+
+  static String? getResultsViewMode() {
+    final value = _box.get(_resultsViewModeKey);
+    return value is String ? value : null;
+  }
+
+  static Future<void> setResultsViewMode(String value) =>
+      _box.put(_resultsViewModeKey, value);
+
+  static int? getResultsGridColumns() {
+    final value = _box.get(_resultsGridColumnsKey);
+    return value is int ? value : null;
+  }
+
+  static Future<void> setResultsGridColumns(int value) =>
+      _box.put(_resultsGridColumnsKey, value);
+
+  static String? getResultsSortField() {
+    final value = _box.get(_resultsSortFieldKey);
+    return value is String ? value : null;
+  }
+
+  static Future<void> setResultsSortField(String value) =>
+      _box.put(_resultsSortFieldKey, value);
+
+  static bool getResultsSortReversed() =>
+      _box.get(_resultsSortReversedKey, defaultValue: false) == true;
+  static Future<void> setResultsSortReversed(bool value) =>
+      _box.put(_resultsSortReversedKey, value);
+
   static List<String> getRecentSearches() {
     final value = _box.get(_recentSearchesKey);
     if (value is List) return value.cast<String>();
