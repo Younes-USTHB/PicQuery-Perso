@@ -68,6 +68,14 @@ Stream<IndexProgress> indexImages({
   incremental: incremental,
 );
 
+/// File paths already indexed in an album.
+Set<String> getIndexedPaths(int albumId) =>
+    Db.instance.getIndexedFilePaths(albumId).toSet();
+
+/// Photos of an album that could not be indexed: path -> modification time.
+Map<String, int> getFailedImages(int albumId) =>
+    Db.instance.getFailedImages(albumId);
+
 /// Get the index status (total image count and last indexed path).
 /// Returns an empty status when the database is not initialized.
 Future<IndexStatus> getIndexStatus() async {

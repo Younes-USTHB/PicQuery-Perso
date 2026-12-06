@@ -14,6 +14,14 @@ Maintenant, pendant l'indexation, l'appli lance un **service de premier plan** a
 
 La notification disparaît d'elle-même quand l'indexation se termine, est mise en pause ou est arrêtée.
 
+Android 12 et plus refuse de démarrer ce service quand l'appli est déjà en arrière-plan. Pour que ça ne casse pas l'indexation :
+
+- le service démarre **dès le début du chargement de l'album** (pendant que l'appli est encore à l'écran), pas seulement au début de l'analyse ;
+- son arrêt est retardé de 5 secondes, pour qu'un album en file d'attente ou l'analyse qui suit un chargement réutilise le même service ;
+- si Android refuse quand même le démarrage, il est retenté automatiquement dès que l'appli revient au premier plan (et noté dans les journaux).
+
+Si les notifications de l'appli sont désactivées, Android fait quand même tourner le service mais cache sa notification ; l'appli le signale une fois.
+
 ### 2. Export et import de l'index
 
 Deux nouvelles entrées dans **Paramètres** :

@@ -5,7 +5,6 @@ import 'package:logging/logging.dart';
 import 'package:flutter/material.dart';
 import 'package:picquery_app/src/engine/api.dart';
 import 'package:picquery_app/src/engine/api.dart' as api;
-import 'package:picquery_app/src/engine/db.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:picquery_app/src/managers/album_manager.dart';
 import 'package:picquery_app/src/utils/path_selector.dart';
@@ -591,6 +590,25 @@ class IndexingManager extends ChangeNotifier {
     if (isIndexingAlbum(album.albumPath)) await pause();
   }
 
+  String _albumLabel(Album album) =>
+      album.displayName?.isNotEmpty == true
+      ? album.displayName!
+      : album.albumPath;
+
+  bool _notificationsWarningShown = false;
+
+  /// With notifications turned off, Android still runs the background
+  /// service but hides its progress notification. Say so once per session,
+  /// so a missing notification is not mistaken for indexing having stopped.
+  Future<void> _warnIfNotificationsOff(BuildContext? context) async {
+    if (_notificationsWarningShown || context == null) return;
+    final status = await BackgroundIndexing.status();
+    if (status == null || status.notificationsEnabled) return;
+    if (!context.mounted) return;
+    _notificationsWarningShown = true;
+    Toast.showMessage(context.l10n.backgroundNotificationsOff);
+  }
+
   void _startNextQueued() {
     if (_queuedAlbumPaths.isEmpty) return;
     Timer(const Duration(milliseconds: 300), () {
@@ -634,6 +652,9 @@ class IndexingManager extends ChangeNotifier {
         count >= album.totalImageCount) {
       List<String>? changed;
       _isLoadingAlbum = true;
+      // Started now (usually from the foreground): Android does not allow
+      // starting it later if the user has left the app meanwhile.
+      unawaited(BackgroundIndexing.start(_albumLabel(album)));
       try {
         changed = await loadMobileAlbumChangesSince(
           album.albumPath,
@@ -642,12 +663,14 @@ class IndexingManager extends ChangeNotifier {
         );
       } finally {
         _isLoadingAlbum = false;
+        // Delayed stop, cancelled if indexing starts right after.
+        if (!isIndexing) BackgroundIndexing.stop();
       }
       if (changed != null && changed.isNotEmpty) {
         // Drop photos already indexed or already known to fail (the date
         // window overlaps the previous run on purpose).
-        final indexed = Db.instance.getIndexedFilePaths(album.id).toSet();
-        final failed = Db.instance.getFailedImages(album.id);
+        final indexed = api.getIndexedPaths(album.id);
+        final failed = api.getFailedImages(album.id);
         changed = changed
             .where(
               (path) => !indexed.contains(path) && !failed.containsKey(path),
@@ -720,6 +743,8 @@ class IndexingManager extends ChangeNotifier {
     PathSelectionResult? selection;
     if (isMobile) {
       _isLoadingAlbum = true;
+      unawaited(BackgroundIndexing.start(_albumLabel(album)));
+      unawaited(_warnIfNotificationsOff(context));
       try {
         selection = await loadMobileAlbum(
           album.albumPath,
@@ -727,6 +752,7 @@ class IndexingManager extends ChangeNotifier {
         );
       } finally {
         _isLoadingAlbum = false;
+        if (!isIndexing) BackgroundIndexing.stop();
       }
       if (selection == null) {
         if (context != null && context.mounted) {

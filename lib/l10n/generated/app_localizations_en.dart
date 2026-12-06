@@ -546,6 +546,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String get backgroundNotificationsOff =>
+      'Notifications are off for PicQuery: indexing still continues in the background, but its progress notification is hidden. You can turn them on in Android settings.';
+
+  @override
   String get removeFromQueue => 'Remove from queue';
 
   @override
