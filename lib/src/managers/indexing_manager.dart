@@ -34,6 +34,12 @@ class IndexingManager extends ChangeNotifier {
   Timer? _galleryChangeDebounce;
   bool _isWatchingGallery = false;
   bool _galleryChangedWhileBusy = false;
+
+  /// Albums waiting to be indexed after the current one, in order.
+  final List<String> _queuedAlbumPaths = [];
+
+  bool isAlbumQueued(String albumPath) =>
+      _queuedAlbumPaths.contains(albumPath);
   AppLifecycleListener? _lifecycleListener;
 
   bool isIndexing = false;
@@ -168,6 +174,7 @@ class IndexingManager extends ChangeNotifier {
     if (refreshUpdates) {
       await checkForUpdates(showToast: false);
     }
+    _startNextQueued();
   }
 
   void reset() {
@@ -204,6 +211,7 @@ class IndexingManager extends ChangeNotifier {
         _galleryChangedWhileBusy = false;
         _scheduleGalleryCheck(const Duration(seconds: 3));
       }
+      _startNextQueued();
     } catch (error, stackTrace) {
       Logger(
         'IndexingManager',
@@ -279,6 +287,7 @@ class IndexingManager extends ChangeNotifier {
         _activeAlbumPaths = const {};
         stop();
         onError?.call(error);
+        _startNextQueued();
       },
       cancelOnError: true,
     );
@@ -556,6 +565,50 @@ class IndexingManager extends ChangeNotifier {
     );
   }
 
+  /// Per-album "resume": starts now, or queues the album when another one is
+  /// being indexed (it then starts automatically afterwards).
+  Future<void> resumeAlbum(Album album, {BuildContext? context}) async {
+    final path = album.albumPath;
+    if (isIndexingAlbum(path) || isAlbumQueued(path)) return;
+    if (isIndexing || _isPausing || _isLoadingAlbum) {
+      _queuedAlbumPaths.add(path);
+      notifyListeners();
+      if (context != null && context.mounted) {
+        Toast.showMessage(context.l10n.addedToQueue);
+      }
+      return;
+    }
+    await continueIndexing(album, context: context);
+  }
+
+  /// Per-album "pause": pauses the album being indexed (the next queued
+  /// album then starts), or takes a waiting album out of the queue.
+  Future<void> pauseAlbum(Album album) async {
+    if (_queuedAlbumPaths.remove(album.albumPath)) {
+      notifyListeners();
+      return;
+    }
+    if (isIndexingAlbum(album.albumPath)) await pause();
+  }
+
+  void _startNextQueued() {
+    if (_queuedAlbumPaths.isEmpty) return;
+    Timer(const Duration(milliseconds: 300), () {
+      if (isIndexing || _isPausing || _isLoadingAlbum) return;
+      if (_queuedAlbumPaths.isEmpty) return;
+      final path = _queuedAlbumPaths.removeAt(0);
+      notifyListeners();
+      final album = albumManager.albums.value
+          .where((item) => item.albumPath == path)
+          .firstOrNull;
+      if (album == null) {
+        _startNextQueued();
+        return;
+      }
+      unawaited(continueIndexing(album));
+    });
+  }
+
   /// Album card action: resumes an interrupted index, or adds new photos to
   /// a complete one.
   Future<void> continueIndexing(Album album, {BuildContext? context}) async {
@@ -738,6 +791,7 @@ class IndexingManager extends ChangeNotifier {
     _failuresByAlbum.remove(album.albumPath);
     if (_errorsByAlbum.isEmpty) lastIndexingError = null;
     _pausedAlbumPaths.remove(album.albumPath);
+    _queuedAlbumPaths.remove(album.albumPath);
     await albumManager.reload();
     if (!isIndexing) {
       await checkForUpdates(showToast: false);
