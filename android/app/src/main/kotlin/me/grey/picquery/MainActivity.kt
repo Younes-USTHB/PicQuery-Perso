@@ -25,11 +25,11 @@ class MainActivity : FlutterActivity() {
                                 android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                 requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4711)
                             }
-                            IndexingService.start(this, call.argument<String>("text") ?: "")
+                            IndexingService.start(this, call.argument<String>("title") ?: "", call.argument<String>("text") ?: "")
                             result.success(null)
                         }
                         "update" -> {
-                            IndexingService.update(this, call.argument<String>("text") ?: "")
+                            IndexingService.update(this, call.argument<String>("title") ?: "", call.argument<String>("text") ?: "")
                             result.success(null)
                         }
                         "stop" -> {

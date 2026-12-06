@@ -32,6 +32,7 @@
   "addAlbumWhileIndexing": "索引图片中，请稍后再添加相册",
   "logs": "日志", "viewLogs": "查看日志", "exportLogs": "导出日志", "refresh": "刷新", "noLogs": "暂无日志", "logExportSubject": "PicQuery 日志",
   "loadLogsFailed": "加载日志失败：{error}", "exportLogsFailed": "导出日志失败：{error}",
+  "indexingNotificationTitle": "正在索引照片", "exportIndex": "导出索引", "importIndex": "导入索引", "pauseIndexingFirst": "请先暂停索引。", "indexExportSubject": "PicQuery 索引", "exportIndexFailed": "导出索引失败：{error}", "chooseIndexFile": "选择 PicQuery 索引文件 (.db)", "notAnIndexFile": "该文件不是 PicQuery 索引。", "importIndexFailed": "导入索引失败：{error}", "importIndexReadyTitle": "索引已准备导入", "importIndexReadyMessage": "当前索引将在下次启动应用时被替换。已索引的照片会被跳过，只会添加新照片。现在关闭应用吗？", "importLater": "稍后", "closeApp": "关闭应用",
   "dropFolderRequired": "请拖入文件夹",
   "dropFolderRequiredMessage": "添加相册需要一个文件夹，请拖入单个文件夹，而不是文件。",
   "dropFolderNoImagesMessage": "此文件夹及其子文件夹中没有支持的图片（JPG、JPEG、PNG、WebP 或 BMP）。",

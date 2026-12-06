@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:picquery_app/src/engine/db.dart';
 import 'package:picquery_app/src/managers/indexing_manager.dart';
+import 'package:picquery_app/src/utils/localization.dart';
 import 'package:picquery_app/src/utils/toast_helper.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -36,7 +37,7 @@ class IndexBackup {
 
   static Future<void> exportIndex(BuildContext context) async {
     if (indexingManager.isIndexing) {
-      Toast.showMessage('Mets l\'indexation en pause avant d\'exporter.');
+      Toast.showMessage(context.l10n.pauseIndexingFirst);
       return;
     }
     try {
@@ -50,25 +51,28 @@ class IndexBackup {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(out.path)],
-          subject: 'Index PicQuery',
+          subject: context.l10n.indexExportSubject,
           sharePositionOrigin:
               box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         ),
       );
     } catch (error) {
-      Toast.showMessage('Échec de l\'export : $error');
+      if (context.mounted) {
+        Toast.showMessage(context.l10n.exportIndexFailed(error));
+      }
     }
   }
 
   static Future<void> importIndex(BuildContext context) async {
     if (indexingManager.isIndexing) {
-      Toast.showMessage('Mets l\'indexation en pause avant d\'importer.');
+      Toast.showMessage(context.l10n.pauseIndexingFirst);
       return;
     }
     final picked = await FilePicker.pickFile(
       type: FileType.any,
-      dialogTitle: 'Choisir un index PicQuery (.db)',
+      dialogTitle: context.l10n.chooseIndexFile,
     );
+    if (!context.mounted) return;
     final path = picked?.path;
     if (path == null) return;
 
@@ -76,12 +80,14 @@ class IndexBackup {
       final source = File(path);
       final header = await source.openRead(0, 16).first;
       if (String.fromCharCodes(header.take(15)) != 'SQLite format 3') {
-        Toast.showMessage('Ce fichier n\'est pas un index PicQuery.');
+        if (context.mounted) Toast.showMessage(context.l10n.notAnIndexFile);
         return;
       }
       await source.copy((await _pendingImportFile()).path);
     } catch (error) {
-      Toast.showMessage('Échec de l\'import : $error');
+      if (context.mounted) {
+        Toast.showMessage(context.l10n.importIndexFailed(error));
+      }
       return;
     }
 
@@ -89,20 +95,16 @@ class IndexBackup {
     final restart = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Index prêt à être importé'),
-        content: const Text(
-          'L\'index actuel sera remplacé au prochain démarrage. '
-          'Ensuite, les photos déjà indexées seront ignorées et seules les '
-          'nouvelles seront ajoutées. Fermer l\'appli maintenant ?',
-        ),
+        title: Text(context.l10n.importIndexReadyTitle),
+        content: Text(context.l10n.importIndexReadyMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Plus tard'),
+            child: Text(context.l10n.importLater),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Fermer'),
+            child: Text(context.l10n.closeApp),
           ),
         ],
       ),
