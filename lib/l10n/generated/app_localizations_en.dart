@@ -502,6 +502,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get indexingNotificationTitle => 'Indexing photos';
+
+  @override
+  String get exportIndex => 'Export index';
+
+  @override
+  String get importIndex => 'Import index';
+
+  @override
+  String get pauseIndexingFirst => 'Pause indexing first.';
+
+  @override
+  String get indexExportSubject => 'PicQuery index';
+
+  @override
+  String exportIndexFailed(Object error) {
+    return 'Could not export the index: $error';
+  }
+
+  @override
+  String get chooseIndexFile => 'Choose a PicQuery index (.db)';
+
+  @override
+  String get notAnIndexFile => 'This file is not a PicQuery index.';
+
+  @override
+  String importIndexFailed(Object error) {
+    return 'Could not import the index: $error';
+  }
+
+  @override
+  String get importIndexReadyTitle => 'Index ready to import';
+
+  @override
+  String get importIndexReadyMessage =>
+      'The current index will be replaced the next time the app starts. Photos that are already indexed will be skipped and only new ones will be added. Close the app now?';
+
+  @override
+  String get importLater => 'Later';
+
+  @override
+  String get closeApp => 'Close app';
+
+  @override
   String get dropFolderRequired => 'Please drop a folder';
 
   @override

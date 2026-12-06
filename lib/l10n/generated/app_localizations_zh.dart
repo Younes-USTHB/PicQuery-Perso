@@ -488,6 +488,50 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get indexingNotificationTitle => '正在索引照片';
+
+  @override
+  String get exportIndex => '导出索引';
+
+  @override
+  String get importIndex => '导入索引';
+
+  @override
+  String get pauseIndexingFirst => '请先暂停索引。';
+
+  @override
+  String get indexExportSubject => 'PicQuery 索引';
+
+  @override
+  String exportIndexFailed(Object error) {
+    return '导出索引失败：$error';
+  }
+
+  @override
+  String get chooseIndexFile => '选择 PicQuery 索引文件 (.db)';
+
+  @override
+  String get notAnIndexFile => '该文件不是 PicQuery 索引。';
+
+  @override
+  String importIndexFailed(Object error) {
+    return '导入索引失败：$error';
+  }
+
+  @override
+  String get importIndexReadyTitle => '索引已准备导入';
+
+  @override
+  String get importIndexReadyMessage =>
+      '当前索引将在下次启动应用时被替换。已索引的照片会被跳过，只会添加新照片。现在关闭应用吗？';
+
+  @override
+  String get importLater => '稍后';
+
+  @override
+  String get closeApp => '关闭应用';
+
+  @override
   String get dropFolderRequired => '请拖入文件夹';
 
   @override
@@ -1132,6 +1176,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String exportLogsFailed(Object error) {
     return '匯出日誌失敗：$error';
   }
+
+  @override
+  String get indexingNotificationTitle => '正在索引照片';
+
+  @override
+  String get exportIndex => '匯出索引';
+
+  @override
+  String get importIndex => '匯入索引';
+
+  @override
+  String get pauseIndexingFirst => '請先暫停索引。';
+
+  @override
+  String get indexExportSubject => 'PicQuery 索引';
+
+  @override
+  String exportIndexFailed(Object error) {
+    return '匯出索引失敗：$error';
+  }
+
+  @override
+  String get chooseIndexFile => '選擇 PicQuery 索引檔案 (.db)';
+
+  @override
+  String get notAnIndexFile => '此檔案不是 PicQuery 索引。';
+
+  @override
+  String importIndexFailed(Object error) {
+    return '匯入索引失敗：$error';
+  }
+
+  @override
+  String get importIndexReadyTitle => '索引已準備匯入';
+
+  @override
+  String get importIndexReadyMessage =>
+      '目前的索引將在下次啟動應用程式時被取代。已索引的照片會被略過，只會新增新照片。現在關閉應用程式嗎？';
+
+  @override
+  String get importLater => '稍後';
+
+  @override
+  String get closeApp => '關閉應用程式';
 
   @override
   String get dropFolderRequired => '請拖入資料夾';

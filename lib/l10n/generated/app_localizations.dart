@@ -969,6 +969,84 @@ abstract class AppLocalizations {
   /// **'Could not export logs: {error}'**
   String exportLogsFailed(Object error);
 
+  /// No description provided for @indexingNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Indexing photos'**
+  String get indexingNotificationTitle;
+
+  /// No description provided for @exportIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Export index'**
+  String get exportIndex;
+
+  /// No description provided for @importIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Import index'**
+  String get importIndex;
+
+  /// No description provided for @pauseIndexingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause indexing first.'**
+  String get pauseIndexingFirst;
+
+  /// No description provided for @indexExportSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'PicQuery index'**
+  String get indexExportSubject;
+
+  /// No description provided for @exportIndexFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export the index: {error}'**
+  String exportIndexFailed(Object error);
+
+  /// No description provided for @chooseIndexFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PicQuery index (.db)'**
+  String get chooseIndexFile;
+
+  /// No description provided for @notAnIndexFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a PicQuery index.'**
+  String get notAnIndexFile;
+
+  /// No description provided for @importIndexFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import the index: {error}'**
+  String importIndexFailed(Object error);
+
+  /// No description provided for @importIndexReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Index ready to import'**
+  String get importIndexReadyTitle;
+
+  /// No description provided for @importIndexReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The current index will be replaced the next time the app starts. Photos that are already indexed will be skipped and only new ones will be added. Close the app now?'**
+  String get importIndexReadyMessage;
+
+  /// No description provided for @importLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get importLater;
+
+  /// No description provided for @closeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Close app'**
+  String get closeApp;
+
   /// No description provided for @dropFolderRequired.
   ///
   /// In en, this message translates to:

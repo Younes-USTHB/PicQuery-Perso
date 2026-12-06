@@ -143,13 +143,13 @@ class SettingsPage extends WatchingWidget {
                 _buildActionRow(
                   context,
                   icon: Icons.upload_file_outlined,
-                  label: 'Exporter l\'index',
+                  label: context.l10n.exportIndex,
                   onTap: () => IndexBackup.exportIndex(context),
                 ),
                 _buildActionRow(
                   context,
                   icon: Icons.download_outlined,
-                  label: 'Importer un index',
+                  label: context.l10n.importIndex,
                   onTap: () => IndexBackup.importIndex(context),
                 ),
                 _buildActionRow(

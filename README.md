@@ -1,3 +1,56 @@
+# PicQuery Perso
+
+Version personnelle de [PicQuery](https://github.com/greyovo/PicQuery) (recherche de photos en langage naturel, 100 % hors ligne), avec deux ajouts pensés pour les grosses galeries (des dizaines de milliers de photos).
+
+**Télécharger l'APK :** page [Releases](../../releases/latest) → `PicQuery-Perso.apk`.
+
+## Ce qui change par rapport à l'original
+
+### 1. L'indexation continue en arrière-plan
+
+Avant, Android gelait l'appli dès qu'on la quittait ou qu'on verrouillait l'écran : l'indexation se mettait en pause.
+
+Maintenant, pendant l'indexation, l'appli lance un **service de premier plan** avec une notification « Indexing photos » qui affiche l'album et la progression (par exemple `Camera : 2210 / 3157`). Tant que cette notification est là, Android laisse l'appli tourner, même écran verrouillé ou sur une autre appli. Un *wake lock* partiel empêche le processeur de s'endormir.
+
+La notification disparaît d'elle-même quand l'indexation se termine, est mise en pause ou est arrêtée.
+
+### 2. Export et import de l'index
+
+Deux nouvelles entrées dans **Paramètres** :
+
+- **Export index** : crée une copie complète et cohérente de l'index (albums + vecteurs de toutes les photos), puis ouvre le menu de partage pour l'enregistrer sur Drive, dans Fichiers, etc.
+- **Import index** : choisit un fichier exporté, vérifie que c'est bien une base SQLite, puis remplace l'index au prochain démarrage de l'appli.
+
+Après un import, l'indexation reprend **là où elle s'était arrêtée** : PicQuery reconnaît chaque photo par son chemin et sa date de modification, donc le bouton d'actualisation ↻ de la page Albums saute les photos déjà faites, ajoute les nouvelles et retire celles qui ont été supprimées.
+
+Utile pour réinstaller l'appli ou changer de version sans tout réindexer.
+
+### 3. Spécifique à cette version perso
+
+- Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
+- Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
+
+## Fichiers modifiés
+
+| Fichier | Rôle |
+|---|---|
+| `android/.../IndexingService.kt` | Nouveau service de premier plan + notification + wake lock |
+| `android/.../MainActivity.kt` | Canal `picquery/indexing_service` (start / update / stop) |
+| `android/app/src/main/AndroidManifest.xml` | Permissions `FOREGROUND_SERVICE(_SPECIAL_USE)`, `WAKE_LOCK`, `POST_NOTIFICATIONS` + déclaration du service |
+| `lib/src/utils/background_indexing.dart` | Côté Dart : démarre / met à jour / arrête le service |
+| `lib/src/managers/indexing_manager.dart` | Branche le service sur le début, la progression, la fin et la pause de l'indexation |
+| `lib/src/utils/index_backup.dart` | Export (`VACUUM INTO`) et import (remplacement au démarrage) de l'index |
+| `lib/src/engine/db.dart` | Méthode `exportTo()` |
+| `lib/src/utils/app_startup.dart` | Applique un import en attente avant d'ouvrir la base |
+| `lib/src/pages/settings_page.dart` | Les deux entrées Export / Import |
+| `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
+
+L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.
+
+---
+
+*Ci-dessous : le README d'origine de PicQuery.*
+
 # PicQuery
 
 English | [中文](README_zh.md)

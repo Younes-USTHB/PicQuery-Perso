@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'dart:ui';
+
 import 'package:flutter/services.dart';
+import 'package:picquery_app/l10n/generated/app_localizations.dart';
 
 /// Keeps indexing alive in the background on Android by running a
 /// foreground service (with a notification) while an index is being built.
@@ -9,10 +12,20 @@ class BackgroundIndexing {
   static bool _running = false;
   static DateTime _lastUpdate = DateTime.fromMillisecondsSinceEpoch(0);
 
+  static String _title() {
+    try {
+      return lookupAppLocalizations(PlatformDispatcher.instance.locale)
+          .indexingNotificationTitle;
+    } catch (_) {
+      return lookupAppLocalizations(const Locale('en'))
+          .indexingNotificationTitle;
+    }
+  }
+
   static Future<void> start(String text) async {
     if (!Platform.isAndroid) return;
     try {
-      await _channel.invokeMethod('start', {'text': text});
+      await _channel.invokeMethod('start', {'title': _title(), 'text': text});
       _running = true;
     } catch (_) {}
   }
@@ -23,7 +36,7 @@ class BackgroundIndexing {
     if (now.difference(_lastUpdate).inSeconds < 2) return;
     _lastUpdate = now;
     try {
-      await _channel.invokeMethod('update', {'text': text});
+      await _channel.invokeMethod('update', {'title': _title(), 'text': text});
     } catch (_) {}
   }
 
