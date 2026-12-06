@@ -63,19 +63,10 @@ Future<PathSelectionResult?> _pickAlbumOnMobile(BuildContext context) async {
     return null;
   }
 
-  final int count = await selectedAlbum.assetCountAsync;
-  final List<AssetEntity> imageAssets = await selectedAlbum.getAssetListRange(
-    start: 0,
-    end: count,
+  final List<String> imagePaths = await _withProgressDialog(
+    context,
+    (progress) => _collectImagePaths(selectedAlbum, progress: progress),
   );
-
-  final List<String> imagePaths = [];
-  for (final asset in imageAssets) {
-    final File? file = await asset.originFile;
-    if (file != null && await file.exists()) {
-      imagePaths.add(file.path);
-    }
-  }
 
   if (imagePaths.isEmpty) {
     if (context.mounted) {
@@ -123,22 +114,115 @@ Future<PathSelectionResult?> loadRecommendedAndroidAlbum() async {
 Future<PathSelectionResult?> _albumToSelection(
   AssetPathEntity selectedAlbum,
 ) async {
-  final count = await selectedAlbum.assetCountAsync;
-  final imageAssets = await selectedAlbum.getAssetListRange(
-    start: 0,
-    end: count,
-  );
-  final imagePaths = <String>[];
-  for (final asset in imageAssets) {
-    final file = await asset.originFile;
-    if (file != null && await file.exists()) imagePaths.add(file.path);
-  }
+  final imagePaths = await _collectImagePaths(selectedAlbum);
   if (imagePaths.isEmpty) return null;
   return PathSelectionResult(
     path: selectedAlbum.id,
     displayName: selectedAlbum.name,
     imagePaths: imagePaths,
   );
+}
+
+/// Assets are fetched in pages so a huge album never travels through the
+/// platform channel in one message, and the UI gets regular frames.
+const _kAssetPageSize = 1000;
+
+/// Root of Android's primary shared storage, which MediaStore's
+/// RELATIVE_PATH is relative to.
+const _kAndroidPrimaryStorage = '/storage/emulated/0/';
+
+/// Lists the file paths of an album's photos.
+///
+/// Large albums (tens of thousands of photos) used to take many minutes here,
+/// because the original file of every photo was requested from the platform
+/// one by one. On Android the path is now rebuilt from the RELATIVE_PATH and
+/// display name that each asset already carries; the per-photo platform call
+/// is only a fallback (for example for photos on an SD card).
+Future<List<String>> _collectImagePaths(
+  AssetPathEntity album, {
+  ValueNotifier<(int, int)>? progress,
+}) async {
+  final count = await album.assetCountAsync;
+  progress?.value = (0, count);
+  final paths = <String>[];
+  for (var start = 0; start < count; start += _kAssetPageSize) {
+    final end = start + _kAssetPageSize > count
+        ? count
+        : start + _kAssetPageSize;
+    final assets = await album.getAssetListRange(start: start, end: end);
+    for (final asset in assets) {
+      final path = await _assetFilePath(asset);
+      if (path != null) paths.add(path);
+    }
+    progress?.value = (end, count);
+    // Let the progress dialog repaint between pages.
+    await Future<void>.delayed(Duration.zero);
+  }
+  return paths;
+}
+
+Future<String?> _assetFilePath(AssetEntity asset) async {
+  if (Platform.isAndroid) {
+    final relative = asset.relativePath;
+    final name = asset.title;
+    if (relative != null &&
+        relative.isNotEmpty &&
+        name != null &&
+        name.isNotEmpty) {
+      final dir = relative.startsWith('/')
+          ? relative
+          : '$_kAndroidPrimaryStorage$relative';
+      final candidate = dir.endsWith('/') ? '$dir$name' : '$dir/$name';
+      if (File(candidate).existsSync()) return candidate;
+    }
+  }
+  final file = await asset.originFile;
+  if (file != null && await file.exists()) return file.path;
+  return null;
+}
+
+/// Shows a non-dismissible dialog with a progress bar while [task] runs.
+Future<T> _withProgressDialog<T>(
+  BuildContext context,
+  Future<T> Function(ValueNotifier<(int, int)> progress) task,
+) async {
+  final progress = ValueNotifier<(int, int)>((0, 0));
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final l10n = context.l10n;
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    useRootNavigator: true,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: ValueListenableBuilder<(int, int)>(
+          valueListenable: progress,
+          builder: (_, value, _) {
+            final (done, total) = value;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.preparingAlbum(done, total)),
+                const SizedBox(height: 16),
+                LinearProgressIndicator(
+                  value: total == 0 ? null : done / total,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+  // Make sure the dialog route is on the stack before it can be popped.
+  await WidgetsBinding.instance.endOfFrame;
+  try {
+    return await task(progress);
+  } finally {
+    navigator.pop();
+  }
 }
 
 Future<PathSelectionResult?> _pickAlbumOnDesktop(BuildContext context) async {

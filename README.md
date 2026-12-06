@@ -25,7 +25,16 @@ Après un import, l'indexation reprend **là où elle s'était arrêtée** : Pic
 
 Utile pour réinstaller l'appli ou changer de version sans tout réindexer.
 
-### 3. Spécifique à cette version perso
+### 3. Gros albums (50 000 photos et plus)
+
+Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minutes, voire déclencher « PicQuery ne répond pas ». Corrections :
+
+- **Chargement de l'album** : les photos sont récupérées par paquets de 1 000, avec une fenêtre de progression (« Preparing album… 12000 / 50000 »). Le chemin de chaque photo est reconstruit à partir des infos qu'Android fournit déjà, au lieu d'une requête par photo ; la requête individuelle ne sert plus que de secours (carte SD par exemple).
+- **Préparation de l'index** : les photos déjà indexées sont retrouvées en une seule lecture de la base et reliées à l'album en une seule transaction, au lieu d'une requête et d'une écriture par photo. Le reste des vérifications laisse respirer l'interface toutes les 250 photos.
+- **Mise à jour** : la détection des photos supprimées comparait chaque photo à toute la liste (des milliards d'opérations pour 50 000 photos) ; elle utilise maintenant une recherche instantanée. La suppression en base se fait par paquets de 500 pour rester sous la limite de SQLite.
+- **Dossiers illisibles** : un sous-dossier système ou caché illisible n'interrompt plus l'indexation de tout l'album.
+
+### 4. Spécifique à cette version perso
 
 - Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
 - Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
@@ -40,9 +49,11 @@ Utile pour réinstaller l'appli ou changer de version sans tout réindexer.
 | `lib/src/utils/background_indexing.dart` | Côté Dart : démarre / met à jour / arrête le service |
 | `lib/src/managers/indexing_manager.dart` | Branche le service sur le début, la progression, la fin et la pause de l'indexation |
 | `lib/src/utils/index_backup.dart` | Export (`VACUUM INTO`) et import (remplacement au démarrage) de l'index |
-| `lib/src/engine/db.dart` | Méthode `exportTo()` |
+| `lib/src/engine/db.dart` | `exportTo()`, liaison des photos déjà indexées en une transaction, suppression par paquets |
 | `lib/src/utils/app_startup.dart` | Applique un import en attente avant d'ouvrir la base |
 | `lib/src/pages/settings_page.dart` | Les deux entrées Export / Import |
+| `lib/src/utils/path_selector.dart` | Chargement des albums par paquets, chemins sans requête par photo, fenêtre de progression |
+| `lib/src/engine/indexer.dart` | Préparation par lots sans figer l'interface, comparaisons rapides, dossiers illisibles ignorés |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
 
 L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.
