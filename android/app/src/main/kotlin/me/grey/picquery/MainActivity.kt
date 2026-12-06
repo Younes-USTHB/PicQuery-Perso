@@ -36,6 +36,23 @@ class MainActivity : FlutterActivity() {
                             IndexingService.stop(this)
                             result.success(null)
                         }
+                        "status" -> {
+                            result.success(mapOf(
+                                "running" to IndexingService.running,
+                                "notificationsEnabled" to IndexingService.notificationsEnabled(this),
+                            ))
+                        }
+                        "openNotificationSettings" -> {
+                            val intent = if (Build.VERSION.SDK_INT >= 26) {
+                                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                            } else {
+                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(android.net.Uri.parse("package:$packageName"))
+                            }
+                            startActivity(intent)
+                            result.success(null)
+                        }
                         else -> result.notImplemented()
                     }
                 } catch (error: Exception) {

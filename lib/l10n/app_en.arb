@@ -181,6 +181,7 @@
   "importIndexReadyMessage": "The current index will be replaced the next time the app starts. Photos that are already indexed will be skipped and only new ones will be added. Close the app now?",
   "importLater": "Later",
   "closeApp": "Close app",
+  "backgroundNotificationsOff": "Notifications are off for PicQuery: indexing still continues in the background, but its progress notification is hidden. You can turn them on in Android settings.",
   "removeFromQueue": "Remove from queue",
   "addedToQueue": "Queued: it will start after the current album.",
   "queuedPhotoCount": "Queued · {current}/{total} photos",

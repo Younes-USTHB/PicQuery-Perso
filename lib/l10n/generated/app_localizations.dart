@@ -1047,6 +1047,12 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @backgroundNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for PicQuery: indexing still continues in the background, but its progress notification is hidden. You can turn them on in Android settings.'**
+  String get backgroundNotificationsOff;
+
   /// No description provided for @removeFromQueue.
   ///
   /// In en, this message translates to:

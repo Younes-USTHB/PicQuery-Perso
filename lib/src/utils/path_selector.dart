@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -6,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:picquery_app/src/utils/adaptive_display.dart';
 import 'package:picquery_app/src/utils/color_scheme.dart';
+import 'package:picquery_app/src/utils/background_indexing.dart';
 import 'package:picquery_app/src/utils/localization.dart';
 
 class PathSelectionResult {
@@ -271,10 +273,14 @@ Future<T> _withProgressDialog<T>(
   );
   // Make sure the dialog route is on the stack before it can be popped.
   await WidgetsBinding.instance.endOfFrame;
+  // Keep the app alive if the user leaves during a long album load. The stop
+  // is delayed and cancelled when indexing starts right after.
+  unawaited(BackgroundIndexing.start(''));
   try {
     return await task(progress);
   } finally {
     navigator.pop();
+    BackgroundIndexing.stop();
   }
 }
 

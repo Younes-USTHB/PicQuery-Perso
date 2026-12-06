@@ -33,6 +33,7 @@ class IndexingService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        running = true
         if (wakeLock == null) {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PicQuery:indexing")
@@ -42,6 +43,7 @@ class IndexingService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         super.onDestroy()
@@ -52,8 +54,16 @@ class IndexingService : Service() {
         private const val NOTIFICATION_ID = 4711
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_TEXT = "text"
-        @Volatile private var running = false
+        /** True while the service is really in the foreground state. */
+        @Volatile var running = false
+            private set
 
+        /**
+         * Starts (or refreshes) the foreground service. Android 12+ refuses to
+         * start a foreground service while the app is in the background; the
+         * exception is passed on so the Dart side can retry when the app comes
+         * back to the foreground.
+         */
         fun start(context: Context, title: String, text: String) {
             ensureChannel(context)
             val intent = Intent(context, IndexingService::class.java)
@@ -61,7 +71,18 @@ class IndexingService : Service() {
                 .putExtra(EXTRA_TEXT, text)
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent)
             else context.startService(intent)
-            running = true
+        }
+
+        fun notificationsEnabled(context: Context): Boolean {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) return false
+            if (Build.VERSION.SDK_INT >= 26) {
+                val channel = nm.getNotificationChannel(CHANNEL_ID)
+                if (channel != null && channel.importance == NotificationManager.IMPORTANCE_NONE) {
+                    return false
+                }
+            }
+            return true
         }
 
         fun update(context: Context, title: String, text: String) {

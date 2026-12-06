@@ -532,6 +532,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String get backgroundNotificationsOff =>
+      'PicQuery 的通知已关闭：后台索引仍会继续，但进度通知不会显示。可在 Android 设置中开启。';
+
+  @override
   String get removeFromQueue => '移出队列';
 
   @override
@@ -1243,6 +1247,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String get backgroundNotificationsOff =>
+      'PicQuery 的通知已關閉：背景索引仍會繼續，但進度通知不會顯示。可在 Android 設定中開啟。';
 
   @override
   String get removeFromQueue => '移出佇列';
