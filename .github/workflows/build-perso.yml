@@ -81,8 +81,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           apk=$(ls PicQuery-*-android-arm64.apk | head -1)
-          cp "$apk" PicQuery-Perso.apk
-          gh release create "build-${{ github.run_number }}" PicQuery-Perso.apk \
+          # Unique name per build, so a browser never confuses it with an
+          # older download of the same file.
+          name="PicQuery-Perso-build-${{ github.run_number }}.apk"
+          cp "$apk" "$name"
+          gh release create "build-${{ github.run_number }}" "$name" \
             --repo "${{ github.repository }}" \
             --title "PicQuery Perso build ${{ github.run_number }}" \
             --notes "Version personnelle : indexation en arrière-plan + export/import de l'index." \

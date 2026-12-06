@@ -2,7 +2,7 @@
 
 Version personnelle de [PicQuery](https://github.com/greyovo/PicQuery) (recherche de photos en langage naturel, 100 % hors ligne), avec deux ajouts pensés pour les grosses galeries (des dizaines de milliers de photos).
 
-**Télécharger l'APK :** page [Releases](../../releases/latest) → `PicQuery-Perso.apk`.
+**Télécharger l'APK :** page [Releases](../../releases/latest) → `PicQuery-Perso-build-N.apk` (un nom différent à chaque build).
 
 ## Ce qui change par rapport à l'original
 
