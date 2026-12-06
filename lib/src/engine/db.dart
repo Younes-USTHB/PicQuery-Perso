@@ -21,6 +21,8 @@ const int kEmbeddingDim = 512;
 
 final _log = Logger('engine.db');
 
+const _kDeleteChunk = 500;
+
 /// Convert a measured `vector_full_scan` distance (L2, FLOAT32 metric) to
 /// cosine similarity. Vectors are L2-normalized, so d = sqrt(2 - 2*cos) =>
 /// cos = 1 - d²/2.
@@ -444,6 +446,37 @@ class Db {
     return true;
   }
 
+  /// Batch version of [linkIndexedImage] for large albums: one scan of the
+  /// images table and a single transaction, instead of one query and one
+  /// write per photo. Returns the paths that were already indexed (and are
+  /// now linked to [folderId]).
+  Set<String> linkIndexedImagesBatch(int folderId, Iterable<String> filePaths) {
+    final wanted = filePaths is Set<String> ? filePaths : filePaths.toSet();
+    if (wanted.isEmpty) return <String>{};
+    final ids = <String, int>{};
+    for (final row in _conn.select('SELECT id, file_path FROM images')) {
+      final path = row['file_path'] as String;
+      if (wanted.contains(path)) ids[path] = row['id'] as int;
+    }
+    if (ids.isEmpty) return <String>{};
+    final stmt = _conn.prepare(
+      'INSERT INTO folder_images (folder_id, image_id) VALUES (?1, ?2) ON CONFLICT DO NOTHING',
+    );
+    _conn.execute('BEGIN');
+    try {
+      for (final id in ids.values) {
+        stmt.execute([folderId, id]);
+      }
+      _conn.execute('COMMIT');
+    } catch (_) {
+      _conn.execute('ROLLBACK');
+      rethrow;
+    } finally {
+      stmt.dispose();
+    }
+    return ids.keys.toSet();
+  }
+
   /// Check if an image is already indexed (by path and unchanged mtime).
   bool isImageIndexed(String filePath, int modifiedTime) {
     final rows = _conn.select(
@@ -468,15 +501,26 @@ class Db {
   /// Returns the number of removed memberships.
   int deleteImagesByPaths(int folderId, List<String> filePaths) {
     if (filePaths.isEmpty) return 0;
-    final placeholders = List.filled(filePaths.length, '?').join(',');
     _conn.execute('BEGIN');
     try {
-      _conn.execute(
-        'DELETE FROM folder_images WHERE folder_id = ? AND image_id IN '
-        '(SELECT id FROM images WHERE file_path IN ($placeholders))',
-        [folderId, ...filePaths],
-      );
-      final removed = _conn.updatedRows;
+      // Chunked: SQLite limits the number of bound parameters per statement,
+      // and large albums can have tens of thousands of deleted photos.
+      var removed = 0;
+      for (var i = 0; i < filePaths.length; i += _kDeleteChunk) {
+        final chunk = filePaths.sublist(
+          i,
+          i + _kDeleteChunk > filePaths.length
+              ? filePaths.length
+              : i + _kDeleteChunk,
+        );
+        final placeholders = List.filled(chunk.length, '?').join(',');
+        _conn.execute(
+          'DELETE FROM folder_images WHERE folder_id = ? AND image_id IN '
+          '(SELECT id FROM images WHERE file_path IN ($placeholders))',
+          [folderId, ...chunk],
+        );
+        removed += _conn.updatedRows;
+      }
       _deleteUnreferencedImages();
       _conn.execute('COMMIT');
       return removed;

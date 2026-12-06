@@ -181,6 +181,8 @@
   "importIndexReadyMessage": "The current index will be replaced the next time the app starts. Photos that are already indexed will be skipped and only new ones will be added. Close the app now?",
   "importLater": "Later",
   "closeApp": "Close app",
+  "preparingAlbum": "Preparing album… {current} / {total}",
+  "@preparingAlbum": {"placeholders": {"current": {}, "total": {}}},
   "dropFolderRequired": "Please drop a folder",
   "dropFolderRequiredMessage": "Adding an album requires a folder. Please drag a single folder instead of a file.",
   "dropFolderNoImagesMessage": "This folder and its subfolders contain no supported images (JPG, JPEG, PNG, WebP or BMP).",

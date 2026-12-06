@@ -32,7 +32,7 @@
   "addAlbumWhileIndexing": "索引圖片中，請稍後再新增相簿",
   "logs": "日誌", "viewLogs": "查看日誌", "exportLogs": "匯出日誌", "refresh": "重新整理", "noLogs": "暫無日誌", "logExportSubject": "PicQuery 日誌",
   "loadLogsFailed": "載入日誌失敗：{error}", "exportLogsFailed": "匯出日誌失敗：{error}",
-  "indexingNotificationTitle": "正在索引照片", "exportIndex": "匯出索引", "importIndex": "匯入索引", "pauseIndexingFirst": "請先暫停索引。", "indexExportSubject": "PicQuery 索引", "exportIndexFailed": "匯出索引失敗：{error}", "chooseIndexFile": "選擇 PicQuery 索引檔案 (.db)", "notAnIndexFile": "此檔案不是 PicQuery 索引。", "importIndexFailed": "匯入索引失敗：{error}", "importIndexReadyTitle": "索引已準備匯入", "importIndexReadyMessage": "目前的索引將在下次啟動應用程式時被取代。已索引的照片會被略過，只會新增新照片。現在關閉應用程式嗎？", "importLater": "稍後", "closeApp": "關閉應用程式",
+  "indexingNotificationTitle": "正在索引照片", "exportIndex": "匯出索引", "importIndex": "匯入索引", "pauseIndexingFirst": "請先暫停索引。", "indexExportSubject": "PicQuery 索引", "exportIndexFailed": "匯出索引失敗：{error}", "chooseIndexFile": "選擇 PicQuery 索引檔案 (.db)", "notAnIndexFile": "此檔案不是 PicQuery 索引。", "importIndexFailed": "匯入索引失敗：{error}", "importIndexReadyTitle": "索引已準備匯入", "importIndexReadyMessage": "目前的索引將在下次啟動應用程式時被取代。已索引的照片會被略過，只會新增新照片。現在關閉應用程式嗎？", "importLater": "稍後", "closeApp": "關閉應用程式", "preparingAlbum": "正在準備相簿… {current} / {total}",
   "dropFolderRequired": "請拖入資料夾",
   "dropFolderRequiredMessage": "新增相簿需要一個資料夾，請拖入單個資料夾，而不是檔案。",
   "dropFolderNoImagesMessage": "此資料夾及其子資料夾中沒有支援的圖片（JPG、JPEG、PNG、WebP 或 BMP）。",

@@ -532,6 +532,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String preparingAlbum(Object current, Object total) {
+    return '正在准备相册… $current / $total';
+  }
+
+  @override
   String get dropFolderRequired => '请拖入文件夹';
 
   @override
@@ -1220,6 +1225,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String preparingAlbum(Object current, Object total) {
+    return '正在準備相簿… $current / $total';
+  }
 
   @override
   String get dropFolderRequired => '請拖入資料夾';

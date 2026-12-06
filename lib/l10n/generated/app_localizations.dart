@@ -1047,6 +1047,12 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @preparingAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing album… {current} / {total}'**
+  String preparingAlbum(Object current, Object total);
+
   /// No description provided for @dropFolderRequired.
   ///
   /// In en, this message translates to:

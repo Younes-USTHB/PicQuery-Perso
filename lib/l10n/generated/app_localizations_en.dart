@@ -546,6 +546,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String preparingAlbum(Object current, Object total) {
+    return 'Preparing album… $current / $total';
+  }
+
+  @override
   String get dropFolderRequired => 'Please drop a folder';
 
   @override

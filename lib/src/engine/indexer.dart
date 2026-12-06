@@ -70,21 +70,33 @@ List<String> _scanImages(String dirPath) {
   return images;
 }
 
-void _scanImagesRecursive(Directory dir, List<String> images) {
+void _scanImagesRecursive(
+  Directory dir,
+  List<String> images, {
+  bool isRoot = true,
+}) {
   List<FileSystemEntity> entries;
   try {
     entries = dir.listSync(followLinks: true);
   } catch (e) {
+    // An unreadable sub-folder (system or hidden folder) must not abort the
+    // whole album; only an unreadable album root is an error.
+    if (!isRoot) return;
     throw Exception("Failed to read directory '${dir.path}': $e");
   }
   for (final entity in entries) {
     if (entity is Directory) {
-      _scanImagesRecursive(entity, images);
+      _scanImagesRecursive(entity, images, isRoot: false);
     } else if (entity is File && _isImageFile(entity.path)) {
       images.add(entity.path);
     }
   }
 }
+
+/// Scans one album folder away from the UI isolate. Top-level so the isolate
+/// closure only captures the path.
+Future<List<String>> _scanImagesInBackground(String albumPath) =>
+    Isolate.run(() => _scanImages(albumPath));
 
 /// Checks a dropped folder using the same recursive scan as indexing.
 Future<bool> hasIndexableImages(String albumPath) =>
@@ -221,6 +233,41 @@ Future<_PendingImage?> _buildPendingImage({
     albumPath: albumPath,
     metadataError: metadataError,
   );
+}
+
+/// How many photos to check between two pauses that give the UI a frame.
+const _kPrepareYieldEvery = 250;
+
+/// Links photos that are already in the index and builds the list of photos
+/// still to encode. Large albums (tens of thousands of photos) used to block
+/// the UI isolate here long enough for Android to report "app not
+/// responding"; this does the database work in one batch and yields to the
+/// event loop regularly.
+Future<List<_PendingImage>> _collectPending({
+  required Db db,
+  required int albumId,
+  required String albumPath,
+  required List<String> imagePaths,
+  required _CancelFlag cancelled,
+  Set<String> skip = const <String>{},
+}) async {
+  final linked = db.linkIndexedImagesBatch(albumId, imagePaths);
+  final pending = <_PendingImage>[];
+  var checked = 0;
+  for (final pathStr in imagePaths) {
+    if (++checked % _kPrepareYieldEvery == 0) {
+      await Future<void>.delayed(Duration.zero);
+      if (cancelled.value) break;
+    }
+    if (linked.contains(pathStr) || skip.contains(pathStr)) continue;
+    final img = await _buildPendingImage(
+      pathStr: pathStr,
+      albumId: albumId,
+      albumPath: albumPath,
+    );
+    if (img != null) pending.add(img);
+  }
+  return pending;
 }
 
 // Attach an error handler immediately: look-ahead decoding may fail while the
@@ -487,23 +534,16 @@ Stream<IndexProgress> indexAlbum({
       albumId = db.insertFolder(albumPath, now);
     }
 
-    final imagePaths = _scanImages(albumPath);
+    final imagePaths = await _scanImagesInBackground(albumPath);
     final total = imagePaths.length;
 
-    final pending = <_PendingImage>[];
-    for (final pathStr in imagePaths) {
-      if (db.linkIndexedImage(albumId, pathStr)) {
-        continue;
-      }
-      final img = await _buildPendingImage(
-        pathStr: pathStr,
-        albumId: albumId,
-        albumPath: albumPath,
-      );
-      if (img != null) {
-        pending.add(img);
-      }
-    }
+    final pending = await _collectPending(
+      db: db,
+      albumId: albumId,
+      albumPath: albumPath,
+      imagePaths: imagePaths,
+      cancelled: cancelled,
+    );
 
     final toEncode = pending;
     final alreadyIndexed = total - toEncode.length;
@@ -519,8 +559,9 @@ Stream<IndexProgress> indexAlbum({
 
     // Handle deleted files.
     if (isUpdate) {
+      final currentPaths = imagePaths.toSet();
       final toDelete = existingPaths
-          .where((path) => !imagePaths.contains(path))
+          .where((path) => !currentPaths.contains(path))
           .toList();
       if (toDelete.isNotEmpty) {
         final deleted = db.deleteImagesByPaths(albumId, toDelete);
@@ -581,20 +622,13 @@ Stream<IndexProgress> indexImages({
 
     final total = imagePaths.length;
 
-    final pending = <_PendingImage>[];
-    for (final pathStr in imagePaths) {
-      if (db.linkIndexedImage(albumId, pathStr)) {
-        continue;
-      }
-      final img = await _buildPendingImage(
-        pathStr: pathStr,
-        albumId: albumId,
-        albumPath: albumName,
-      );
-      if (img != null) {
-        pending.add(img);
-      }
-    }
+    final pending = await _collectPending(
+      db: db,
+      albumId: albumId,
+      albumPath: albumName,
+      imagePaths: imagePaths,
+      cancelled: cancelled,
+    );
 
     final toEncode = pending;
     final alreadyIndexed = total - toEncode.length;
@@ -610,8 +644,9 @@ Stream<IndexProgress> indexImages({
 
     // Handle deleted files.
     if (isUpdate) {
+      final currentPaths = imagePaths.toSet();
       final toDelete = existingPaths
-          .where((path) => !imagePaths.contains(path))
+          .where((path) => !currentPaths.contains(path))
           .toList();
       if (toDelete.isNotEmpty) {
         final deleted = db.deleteImagesByPaths(albumId, toDelete);
@@ -722,18 +757,17 @@ Stream<IndexProgress> indexPendingUpdates() {
       // A single-album recovery may have indexed these paths since the update
       // check. Revalidate the snapshot before preparing or encoding any image.
       final indexedPaths = db.getIndexedFilePaths(update.albumId).toSet();
-      for (final pathStr in update.newPhotos) {
-        if (!indexedPaths.add(pathStr)) continue;
-        if (db.linkIndexedImage(update.albumId, pathStr)) continue;
-        final img = await _buildPendingImage(
-          pathStr: pathStr,
+      final newPhotos = update.newPhotos.toSet().toList();
+      allPending.addAll(
+        await _collectPending(
+          db: db,
           albumId: update.albumId,
           albumPath: update.albumPath,
-        );
-        if (img != null) {
-          allPending.add(img);
-        }
-      }
+          imagePaths: newPhotos,
+          cancelled: cancelled,
+          skip: indexedPaths,
+        ),
+      );
     }
 
     // Step 3: Index all pending images.
