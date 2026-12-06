@@ -1,0 +1,89 @@
+name: Build PicQuery Perso (APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-perso
+  cancel-in-progress: true
+
+jobs:
+  prepare-models:
+    uses: ./.github/workflows/models.yml
+
+  build-android:
+    name: Build APK
+    needs: prepare-models
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter and model assets
+        uses: ./.github/actions/setup-flutter
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # Signing key: kept in the Actions cache so successive builds share the
+      # same signature (updates install over each other). No key is stored in
+      # the repository. If the cache ever expires a new key is created, and
+      # the app must then be reinstalled (export the index first).
+      - name: Restore signing key
+        id: signing-cache
+        uses: actions/cache@v4
+        with:
+          path: android/perso-keystore.jks
+          key: picquery-perso-signing-key-v1
+
+      - name: Create signing key if missing
+        if: steps.signing-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          keytool -genkeypair -keystore android/perso-keystore.jks -alias perso \
+            -keyalg RSA -keysize 2048 -validity 20000 \
+            -storepass picquery-perso -keypass picquery-perso -dname "CN=PicQuery Perso"
+
+      - name: Configure signing
+        shell: bash
+        run: |
+          printf 'storeFile=perso-keystore.jks\nstorePassword=picquery-perso\nkeyAlias=perso\nkeyPassword=picquery-perso\n' \
+            > android/key.properties
+
+      - name: Build APK
+        shell: bash
+        env:
+          PICQUERY_MODELS_BUNDLE_DIR: generated-models
+        run: bash ci/build.sh android "2.1.1-perso.${{ github.run_number }}" "$(date +%y%m%d)${{ github.run_number }}"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: picquery-perso-android
+          path: PicQuery-*-android-arm64.apk
+          if-no-files-found: error
+
+      - name: Publish release with the APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(ls PicQuery-*-android-arm64.apk | head -1)
+          cp "$apk" PicQuery-Perso.apk
+          gh release create "build-${{ github.run_number }}" PicQuery-Perso.apk \
+            --repo "${{ github.repository }}" \
+            --title "PicQuery Perso build ${{ github.run_number }}" \
+            --notes "Version personnelle : indexation en arrière-plan + export/import de l'index." \
+            --latest

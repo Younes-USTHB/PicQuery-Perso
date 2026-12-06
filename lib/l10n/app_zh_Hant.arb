@@ -1,0 +1,116 @@
+{
+  "pausedPhotoCount": "已暫停 · {current}/{total} 張",
+  "@@locale": "zh_Hant",
+  "appTitle": "PicQuery", "search": "搜尋", "albums": "相簿", "settings": "設定",
+  "currentVersion": "目前版本", "buildDate": "建置日期", "githubRepository": "GitHub 位址", "openSourceLicenses": "開源授權",
+  "cancel": "取消", "confirm": "確認", "remove": "移除", "delete": "刪除", "update": "更新", "continueAction": "繼續", "stop": "停止", "ok": "確定",
+  "addAlbum": "新增相簿", "checkUpdates": "檢查更新", "checking": "正在檢查", "updatePhotos": "更新 {count} 張",
+  "indexingAlbumsSummary": "正在建立圖片索引 · {count} 個相簿", "albumsPhotosSummary": "{albumCount} 個相簿 · {photoCount} 張照片",
+  "incompletePhotoCount": "未完成 · {current}/{total} 張", "indexingFailedPhotoCount": "索引失敗 · {current}/{total} 張", "updatesPhotoCount": "有更新 · {count} 張", "photoCount": "{count} 張",
+  "buildPhotoLibrary": "建立你的圖片庫", "buildPhotoLibraryDescription": "新增相簿並完成索引後，即可開始搜尋", "addFirstAlbum": "新增第一個相簿",
+  "desktopOnlyOpenAlbum": "僅支援在桌面端開啟相簿位置", "albumUnavailable": "相簿不存在或無法存取", "openAlbumFailed": "無法開啟相簿：{error}",
+  "removeAlbumIndex": "移除相簿索引", "removeAlbumIndexMessage": "確定要移除這個相簿的索引嗎？原始照片不會被刪除。", "albumActions": "相簿操作",
+  "cancelIndexing": "取消索引", "pauseIndexing": "暫停索引", "continueIndexing": "繼續索引", "indexingPercent": "正在索引 · {percent}%", "indexingProgress": "{current}/{total}（{speed} 張/秒）",
+  "indexUpToDate": "相簿索引已是最新", "checkUpdatesFailed": "檢查更新失敗：{error}", "incrementalUpdate": "增量更新",
+  "alreadyIndexed": "已建立索引", "alreadyIndexedMessage": "這個相簿已經建立索引。是否更新？", "indexingError": "索引失敗：{error}",
+  "albumUnavailableReAdd": "無法存取該相簿，請重新新增", "dcimNotFound": "未找到 DCIM 相簿或沒有可存取的照片",
+  "cancelIndexingTitle": "取消索引", "cancelIndexingMessage": "確定要取消目前的索引操作嗎？已索引的圖片將被保留。", "pauseIndexingTitle": "暫停索引", "pauseIndexingMessage": "確定要暫停目前索引嗎？相簿和已索引圖片會保留，剩餘圖片可稍後繼續索引。", "keepIndexing": "繼續索引",
+  "privacyAgreementTitle": "欢迎使用图搜", "privacyAgreementMessage": "❤️ 感谢您下载并使用图搜！本应用在运行时遵循《图搜APP隐私政策》。\n\n我们可能会收集应用的运行情况、崩溃日志等信息，以便更好地改进您的使用体验。所收集的数据不包含您的任何个人信息（也不包含任何图片信息），您也可以在设置中随时关掉这些匿名信息的上传功能。", "privacyAgreementAgree": "同意並開啟回報", "privacyAgreementDecline": "不回報，繼續使用",
+  "searchPhotosTitle": "搜尋你的圖片庫", "searchPhotosTitleMobile": "搜尋你的照片", "searchPhotosDescription": "用簡單的文字或圖片尋找回憶。所有搜尋均在裝置上私密完成。", "searchPhotosDescriptionMobile": "私密、離線的圖片搜尋",
+  "searchPhotosHint": "搜尋照片", "searchByImage": "以圖搜圖", "recentSearches": "最近搜尋", "allAlbums": "全部相簿", "selectedAlbumsCount": "已選擇 {count} 個相簿", "searchResultCount": "搜尋結果數量", "clearFilters": "清除篩選",
+  "searchFailed": "搜尋失敗：{error}", "imageSearchFailed": "圖片搜尋失敗：{error}", "indexingResultsWarning": "正在索引中，搜尋結果可能不完整。", "noMatchesFound": "沒有找到符合結果", "selectImageToSearch": "選擇用於搜尋的圖片",
+  "searchScope": "搜尋範圍", "all": "全部", "custom": "自訂", "selectScope": "選擇範圍", "selectAll": "全選", "filterAlbums": "篩選相簿…", "noAlbumsFound": "沒有找到相簿",
+  "selectAlbumToIndex": "選擇要索引的相簿", "permissionDenied": "權限被拒絕", "photoPermissionMessage": "選擇相簿進行索引需要照片庫存取權限。", "noAlbumsMessage": "裝置上沒有找到照片相簿。", "noImagesFound": "未找到圖片", "noImagesMessage": "所選相簿中沒有圖片。", "selectAlbum": "選擇相簿",
+  "previous": "上一張", "next": "下一張", "info": "資訊", "share": "分享", "open": "開啟", "fileNotFound": "檔案不存在", "shareFailed": "分享失敗：{error}", "openFailed": "開啟失敗：{error}",
+  "imageDetails": "圖片詳情", "fileName": "檔案名稱", "filePath": "檔案路徑", "format": "格式", "dimensions": "尺寸", "fileSize": "檔案大小", "modified": "修改時間", "similarity": "相似度", "unknown": "未知",
+  "general": "通用", "appearance": "外觀", "light": "淺色", "dark": "深色", "followSystem": "跟隨系統", "language": "語言", "systemLanguage": "跟隨系統", "simplifiedChinese": "简体中文", "traditionalChinese": "繁體中文", "english": "English",
+  "indexUpdates": "索引更新", "autoUpdateOnStartup": "啟動時自動更新索引", "autoUpdateOnStartupDescription": "檢查到已索引相簿中的照片變化後自動更新", "model": "模型", "dataManagement": "其他",
+  "clearAllIndexes": "清空所有索引", "clearRecentSearches": "清空最近搜尋", "deleteAllIndexesTitle": "刪除所有索引", "deleteAllIndexesMessage": "確定要刪除所有索引資料嗎？此操作無法復原。",
+  "clearRecentSearchesTitle": "清空最近搜尋", "clearRecentSearchesMessage": "確定要清空所有最近搜尋記錄嗎？", "clear": "清空", "recentSearchesCleared": "最近搜尋已清空",
+  "reloadModels": "重新載入模型", "modelsReloaded": "模型重新載入成功", "modelsReloadFailed": "模型重新載入失敗：{error}",
+  "timeAny": "不限時間", "timeDay": "過去一天", "timeWeek": "過去一週", "timeMonth": "過去一個月", "timeYear": "過去一年",
+  "addAlbumWhileIndexing": "索引圖片中，請稍後再新增相簿",
+  "logs": "日誌", "viewLogs": "查看日誌", "exportLogs": "匯出日誌", "refresh": "重新整理", "noLogs": "暫無日誌", "logExportSubject": "PicQuery 日誌",
+  "loadLogsFailed": "載入日誌失敗：{error}", "exportLogsFailed": "匯出日誌失敗：{error}",
+  "dropFolderRequired": "請拖入資料夾",
+  "dropFolderRequiredMessage": "新增相簿需要一個資料夾，請拖入單個資料夾，而不是檔案。",
+  "dropFolderNoImagesMessage": "此資料夾及其子資料夾中沒有支援的圖片（JPG、JPEG、PNG、WebP 或 BMP）。",
+  "dragFolderIndexHint": "可直接拖入資料夾快速索引相簿",
+  "selectOrDropFolder": "選擇或拖入資料夾",
+  "checkAppUpdates": "檢查應用更新",
+  "appUpdateTitle": "應用更新",
+  "appUpdateChecking": "正在檢查 GitHub 發佈版本…",
+  "appUpdateCurrent": "目前已是最新版本。",
+  "appUpdateAvailable": "發現新版本：{version}",
+  "appUpdateFailed": "更新操作失敗，請檢查網路並重試。",
+  "appUpdateUnsupported": "此裝置暫無相容的安裝套件，可查看發佈頁面取得下載選項。",
+  "appUpdateDownload": "下載並安裝",
+  "appUpdateInstall": "安裝更新",
+  "appUpdateDownloading": "正在下載… {percent}%",
+  "appUpdateInstalling": "正在開啟安裝程式…",
+  "appUpdateOpened": "已開啟更新套件。請在系統視窗完成安裝，然後重新啟動 PicQuery。",
+  "appUpdateMacGuidance": "在磁碟映像視窗中，結束 PicQuery，然後將新應用程式拖入「應用程式」並取代舊版本。",
+  "appUpdateLinuxGuidance": "解壓更新套件，結束 PicQuery，然後用解壓後的檔案取代原安裝目錄。",
+  "appUpdatePermission": "請在系統設定中允許 PicQuery 安裝應用程式，然後返回並點選「安裝更新」。",
+  "appUpdateSkip": "略過此版本",
+  "appUpdateLater": "稍後再說",
+  "appUpdateRetry": "重試",
+  "appUpdateReleasePage": "查看發佈頁面",
+  "appUpdateClose": "關閉",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "reportProblemPrompt": "遇到問題？點擊回報錯誤日誌",
+  "errorReportSubmitted": "報告已提交",
+  "errorReportingUnavailable": "錯誤回報尚未設定。",
+  "errorReportFailed": "報告提交失敗，請檢查網路後重試。",
+  "automaticErrorReporting": "自動回報當機和例外",
+  "errorReportingDescription": "向 Sentry 傳送診斷資訊和去識別日誌。手動報告僅在您點擊回報時傳送。",
+  "changelog": "更新日誌",
+  "changelogLoadFailed": "無法載入更新日誌。",
+  "privacyPolicy": "隱私政策",
+  "indexingReportHint": "索引失敗，您可以在下方回報錯誤日誌。",
+  "privacyPolicyLoadFailed": "無法載入隱私政策。",
+  "startupTitle": "正在準備 PicQuery",
+  "startupMessage": "首次啟動需要準備本機模型資源，可能需要一些時間。所有操作均在裝置上完成。",
+  "startupDatabase": "正在開啟本機資料庫…",
+  "startupClipAssets": "正在準備圖片搜尋資源…",
+  "startupClipLoading": "正在載入圖片搜尋模型…",
+  "startupTranslationAssets": "正在準備翻譯資源…",
+  "startupTranslationLoading": "正在載入翻譯模型…",
+  "startupFailed": "準備失敗",
+  "startupFailedMessage": "無法準備本機資源。請檢查裝置是否有足夠的可用空間，然後重試。如果問題仍然存在，請重新啟動應用程式。",
+  "startupRetry": "重試",
+  "indexingWarningsTitle": "部分圖片索引失敗",
+  "indexingWarningsDescription": "無法讀取或不支援的圖片已略過，其餘圖片已完成索引。修復這些檔案後可重試。",
+  "indexingWarningsAlbum": "{album}：{count} 張圖片索引失敗",
+  "indexingWarningsMore": "{names} 等",
+  "@indexingWarningsAlbum": {
+    "placeholders": {
+      "album": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@indexingWarningsMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
+}
