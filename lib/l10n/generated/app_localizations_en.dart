@@ -546,6 +546,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String get removeFromQueue => 'Remove from queue';
+
+  @override
+  String get addedToQueue => 'Queued: it will start after the current album.';
+
+  @override
+  String queuedPhotoCount(Object current, Object total) {
+    return 'Queued · $current/$total photos';
+  }
+
+  @override
   String get autoIndexNewPhotos => 'Index new photos automatically';
 
   @override

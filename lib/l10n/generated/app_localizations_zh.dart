@@ -532,6 +532,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String get removeFromQueue => '移出队列';
+
+  @override
+  String get addedToQueue => '已加入队列：将在当前相册之后开始。';
+
+  @override
+  String queuedPhotoCount(Object current, Object total) {
+    return '排队中 · $current/$total 张照片';
+  }
+
+  @override
   String get autoIndexNewPhotos => '自动索引新照片';
 
   @override
@@ -1232,6 +1243,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String get removeFromQueue => '移出佇列';
+
+  @override
+  String get addedToQueue => '已加入佇列：將在目前相簿之後開始。';
+
+  @override
+  String queuedPhotoCount(Object current, Object total) {
+    return '排隊中 · $current/$total 張照片';
+  }
 
   @override
   String get autoIndexNewPhotos => '自動索引新照片';

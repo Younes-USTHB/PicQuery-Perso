@@ -48,7 +48,13 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 - **Détection rapide** : l'appli écoute les changements de la galerie et vérifie aussi au retour au premier plan, au lieu de ne vérifier qu'au démarrage.
 - **Option « Index new photos automatically »** (Paramètres, désactivée par défaut) : si elle est activée, les nouvelles photos sont indexées dès qu'elles apparaissent pendant que PicQuery est ouvert. Sinon, elles sont seulement signalées comme mise à jour disponible.
 
-### 6. Spécifique à cette version perso
+### 6. Pause et reprise par album
+
+- Le menu ⋮ de chaque album propose **Pause indexing**, **Continue indexing** et **Remove from queue** selon son état.
+- **File d'attente** : appuyer sur Continuer (▶) pendant qu'un autre album s'indexe met l'album en attente (icône ⏳, « Queued »). Il démarre automatiquement quand l'album en cours se termine ou est mis en pause. L'icône ⏳ ou le menu le retire de la file.
+- Mettre en pause l'album en cours lance l'album suivant de la file.
+
+### 7. Spécifique à cette version perso
 
 - Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
 - Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
@@ -68,7 +74,8 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 | `lib/src/pages/settings_page.dart` | Les deux entrées Export / Import |
 | `lib/src/utils/path_selector.dart` | Chargement des albums par paquets, chemins sans requête par photo, fenêtre de progression |
 | `lib/src/engine/indexer.dart` | Préparation par lots, échecs mémorisés, sauvegarde à la pause, mode incrémental, dossiers illisibles ignorés |
-| `lib/src/managers/indexing_manager.dart` | Reprise, mise à jour incrémentale, écoute de la galerie, option d'indexation auto |
+| `lib/src/managers/indexing_manager.dart` | Reprise, mise à jour incrémentale, écoute de la galerie, option d'indexation auto, pause/reprise par album et file d'attente |
+| `lib/src/widgets/album_grid_card.dart`, `lib/src/pages/album_manage_page.dart` | Menu pause / reprise / retirer de la file, état « Queued » |
 | `lib/src/stores/settings_store.dart` | Réglage « Index new photos automatically » |
 | `lib/src/app_shell.dart` | Démarre l'écoute de la galerie |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |

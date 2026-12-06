@@ -342,10 +342,12 @@ class _AlbumCard extends StatelessWidget {
         (indexing.errorForAlbum(album.albumPath) != null ||
         indexing.hasImageFailures(album.albumPath));
     final paused = indexing.isAlbumPaused(album.albumPath);
+    final queued = indexing.isAlbumQueued(album.albumPath);
     final updateAvailable =
         !paused && indexing.updateAvailableAlbumPaths.contains(album.albumPath);
+    // Allowed while another album is indexing: the album is then queued.
     final canResume =
-        !indexing.isIndexing && (paused || incomplete || updateAvailable);
+        !isCurrent && !queued && (paused || incomplete || updateAvailable);
 
     return AlbumGridCard(
       album: album,
@@ -358,9 +360,16 @@ class _AlbumCard extends StatelessWidget {
       imagesPerSecond: isCurrent ? indexing.imagesPerSecond : null,
       onDelete: onDelete,
       onPauseIndexing: isCurrent && !indexing.isPausing
-          ? () => indexing.pauseIndexing(context)
+          ? () => indexing.pauseAlbum(album)
           : null,
-      statusLabel: hasIndexingError
+      isQueued: queued,
+      onRemoveFromQueue: queued ? () => indexing.pauseAlbum(album) : null,
+      statusLabel: queued
+          ? context.l10n.queuedPhotoCount(
+              album.imageCount,
+              album.totalImageCount,
+            )
+          : hasIndexingError
           ? context.l10n.indexingFailedPhotoCount(
               album.imageCount,
               album.totalImageCount,
@@ -383,7 +392,7 @@ class _AlbumCard extends StatelessWidget {
       isUpdateAvailable: updateAvailable,
       hasIndexingError: hasIndexingError,
       onResumeIndexing: canResume
-          ? () => indexing.continueIndexing(album, context: context)
+          ? () => indexing.resumeAlbum(album, context: context)
           : null,
     );
   }

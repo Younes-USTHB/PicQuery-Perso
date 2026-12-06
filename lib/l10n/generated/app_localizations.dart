@@ -1047,6 +1047,24 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @removeFromQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get removeFromQueue;
+
+  /// No description provided for @addedToQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued: it will start after the current album.'**
+  String get addedToQueue;
+
+  /// No description provided for @queuedPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued · {current}/{total} photos'**
+  String queuedPhotoCount(Object current, Object total);
+
   /// No description provided for @autoIndexNewPhotos.
   ///
   /// In en, this message translates to:

@@ -33,6 +33,8 @@ class AlbumGridCard extends StatelessWidget {
     this.onDelete,
     this.onPauseIndexing,
     this.onResumeIndexing,
+    this.isQueued = false,
+    this.onRemoveFromQueue,
     this.statusLabel,
     this.isUpdateAvailable = false,
     this.hasIndexingError = false,
@@ -47,6 +49,8 @@ class AlbumGridCard extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onPauseIndexing;
   final VoidCallback? onResumeIndexing;
+  final bool isQueued;
+  final VoidCallback? onRemoveFromQueue;
   final String? statusLabel;
   final bool isUpdateAvailable;
   final bool hasIndexingError;
@@ -72,6 +76,7 @@ class AlbumGridCard extends StatelessWidget {
           onTap: onTap,
           onResumeIndexing: onResumeIndexing,
           onPauseIndexing: onPauseIndexing,
+          onRemoveFromQueue: onRemoveFromQueue,
           isUpdateAvailable: isUpdateAvailable,
         ),
         const SizedBox(height: _detailsGap),
@@ -84,9 +89,13 @@ class AlbumGridCard extends StatelessWidget {
             isIndexing: _isIndexing,
             indexingSummary: _indexingSummary,
             isUpdateAvailable: isUpdateAvailable,
+            isQueued: isQueued,
             hasIndexingError: hasIndexingError,
             onTap: onTap,
             onDelete: onDelete,
+            onPause: onPauseIndexing,
+            onResume: onResumeIndexing,
+            onRemoveFromQueue: onRemoveFromQueue,
           ),
         ),
       ],
@@ -111,6 +120,7 @@ class _AlbumGridCover extends StatelessWidget {
     required this.onTap,
     required this.onResumeIndexing,
     required this.onPauseIndexing,
+    required this.onRemoveFromQueue,
     required this.isUpdateAvailable,
   });
 
@@ -119,6 +129,7 @@ class _AlbumGridCover extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onResumeIndexing;
   final VoidCallback? onPauseIndexing;
+  final VoidCallback? onRemoveFromQueue;
   final bool isUpdateAvailable;
 
   @override
@@ -173,6 +184,21 @@ class _AlbumGridCover extends StatelessWidget {
                       ],
                     ),
                   )
+                else if (onRemoveFromQueue != null)
+                  Positioned(
+                    right: _coverActionInset,
+                    bottom: _coverActionInset,
+                    child: IconButton.filledTonal(
+                      onPressed: onRemoveFromQueue,
+                      tooltip: context.l10n.removeFromQueue,
+                      icon: const Icon(Icons.hourglass_top_rounded, size: 18),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(_coverActionSize),
+                        maximumSize: const Size.square(_coverActionSize),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  )
                 else if (onResumeIndexing != null)
                   Positioned(
                     right: _coverActionInset,
@@ -212,9 +238,13 @@ class _AlbumGridDetails extends StatelessWidget {
     required this.isIndexing,
     required this.indexingSummary,
     required this.isUpdateAvailable,
+    required this.isQueued,
     required this.hasIndexingError,
     required this.onTap,
     required this.onDelete,
+    required this.onPause,
+    required this.onResume,
+    required this.onRemoveFromQueue,
   });
 
   final String displayName;
@@ -223,9 +253,13 @@ class _AlbumGridDetails extends StatelessWidget {
   final bool isIndexing;
   final String indexingSummary;
   final bool isUpdateAvailable;
+  final bool isQueued;
   final bool hasIndexingError;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
+  final VoidCallback? onPause;
+  final VoidCallback? onResume;
+  final VoidCallback? onRemoveFromQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -259,15 +293,22 @@ class _AlbumGridDetails extends StatelessWidget {
                       showIcon:
                           !isIndexComplete ||
                           isUpdateAvailable ||
+                          isQueued ||
                           hasIndexingError,
                       isUpdateAvailable: isUpdateAvailable,
+                      isQueued: isQueued,
                       hasIndexingError: hasIndexingError,
                     ),
                 ],
               ),
             ),
           ),
-          _AlbumActionsMenu(onDelete: onDelete),
+          _AlbumActionsMenu(
+            onDelete: onDelete,
+            onPause: onPause,
+            onResume: onResume,
+            onRemoveFromQueue: onRemoveFromQueue,
+          ),
         ],
       ),
     );
@@ -279,12 +320,14 @@ class _AlbumStatus extends StatelessWidget {
     required this.label,
     required this.showIcon,
     required this.isUpdateAvailable,
+    required this.isQueued,
     required this.hasIndexingError,
   });
 
   final String label;
   final bool showIcon;
   final bool isUpdateAvailable;
+  final bool isQueued;
   final bool hasIndexingError;
 
   @override
@@ -295,6 +338,8 @@ class _AlbumStatus extends StatelessWidget {
           Icon(
             hasIndexingError
                 ? Icons.error_outline_rounded
+                : isQueued
+                ? Icons.hourglass_top_rounded
                 : isUpdateAvailable
                 ? Icons.arrow_upward_rounded
                 : Icons.pause_rounded,
@@ -336,14 +381,27 @@ class _StatusText extends StatelessWidget {
 }
 
 class _AlbumActionsMenu extends StatelessWidget {
-  const _AlbumActionsMenu({required this.onDelete});
+  const _AlbumActionsMenu({
+    required this.onDelete,
+    required this.onPause,
+    required this.onResume,
+    required this.onRemoveFromQueue,
+  });
 
   final VoidCallback? onDelete;
+  final VoidCallback? onPause;
+  final VoidCallback? onResume;
+  final VoidCallback? onRemoveFromQueue;
 
   @override
   Widget build(BuildContext context) {
     return AppMenuButton<_AlbumAction>(
-      onSelected: (_) => onDelete?.call(),
+      onSelected: (action) => switch (action) {
+        _AlbumAction.pause => onPause?.call(),
+        _AlbumAction.resume => onResume?.call(),
+        _AlbumAction.unqueue => onRemoveFromQueue?.call(),
+        _AlbumAction.delete => onDelete?.call(),
+      },
       builder: (context, controller, child) => IconButton(
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
@@ -357,6 +415,24 @@ class _AlbumActionsMenu extends StatelessWidget {
         ),
       ),
       items: [
+        if (onPause != null)
+          AppMenuItem(
+            value: _AlbumAction.pause,
+            leadingIcon: const Icon(Icons.pause_rounded),
+            child: Text(context.l10n.pauseIndexing),
+          ),
+        if (onResume != null)
+          AppMenuItem(
+            value: _AlbumAction.resume,
+            leadingIcon: const Icon(Icons.play_arrow_rounded),
+            child: Text(context.l10n.continueIndexing),
+          ),
+        if (onRemoveFromQueue != null)
+          AppMenuItem(
+            value: _AlbumAction.unqueue,
+            leadingIcon: const Icon(Icons.hourglass_disabled_rounded),
+            child: Text(context.l10n.removeFromQueue),
+          ),
         if (onDelete != null)
           AppMenuItem(
             value: _AlbumAction.delete,
@@ -368,7 +444,7 @@ class _AlbumActionsMenu extends StatelessWidget {
   }
 }
 
-enum _AlbumAction { delete }
+enum _AlbumAction { pause, resume, unqueue, delete }
 
 class _AlbumHero extends StatelessWidget {
   const _AlbumHero({required this.path});
