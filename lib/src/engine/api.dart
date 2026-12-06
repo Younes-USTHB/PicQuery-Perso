@@ -59,11 +59,13 @@ Stream<IndexProgress> indexImages({
   String? displayName,
   required List<String> imagePaths,
   required bool isUpdate,
+  bool incremental = false,
 }) => indexer.indexImages(
   albumName: albumName,
   displayName: displayName,
   imagePaths: imagePaths,
   isUpdate: isUpdate,
+  incremental: incremental,
 );
 
 /// Get the index status (total image count and last indexed path).

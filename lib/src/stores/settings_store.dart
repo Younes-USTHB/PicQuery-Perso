@@ -7,6 +7,7 @@ class SettingsStore {
   static const String _appLocaleKey = 'app_locale';
   static const String _autoUpdateIndexOnStartupKey =
       'auto_update_index_on_startup';
+  static const String _autoIndexNewPhotosKey = 'auto_index_new_photos';
   static const String _searchResultLimitKey = 'search_result_limit';
   static const String _recentSearchesKey = 'recent_searches';
   static const String _recentViewedPhotosKey = 'recent_viewed_photos';
@@ -50,6 +51,15 @@ class SettingsStore {
 
   static Future<void> setAutoUpdateIndexOnStartup(bool enabled) async {
     await _box.put(_autoUpdateIndexOnStartupKey, enabled);
+  }
+
+  /// Off by default: new photos are only flagged until the user updates.
+  static bool getAutoIndexNewPhotos() {
+    return _box.get(_autoIndexNewPhotosKey, defaultValue: false) == true;
+  }
+
+  static Future<void> setAutoIndexNewPhotos(bool enabled) async {
+    await _box.put(_autoIndexNewPhotosKey, enabled);
   }
 
   static int getSearchResultLimit({required int defaultValue}) {

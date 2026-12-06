@@ -252,6 +252,7 @@ Future<List<_PendingImage>> _collectPending({
   Set<String> skip = const <String>{},
 }) async {
   final linked = db.linkIndexedImagesBatch(albumId, imagePaths);
+  final knownFailures = db.getFailedImages(albumId);
   final pending = <_PendingImage>[];
   var checked = 0;
   for (final pathStr in imagePaths) {
@@ -265,7 +266,10 @@ Future<List<_PendingImage>> _collectPending({
       albumId: albumId,
       albumPath: albumPath,
     );
-    if (img != null) pending.add(img);
+    if (img == null) continue;
+    // Already failed with this exact file: don't retry it on every resume.
+    if (knownFailures[pathStr] == img.modifiedTime) continue;
+    pending.add(img);
   }
   return pending;
 }
@@ -340,6 +344,7 @@ Future<bool> _indexPendingImages(
             .toList(),
         batch.map((e) => e.embedding).toList(),
       );
+      Db.instance.clearFailedImages(batch.map((e) => e.pathStr));
       batch.clear();
     } catch (error, stackTrace) {
       _log.severe('Failed to insert an image batch.', error, stackTrace);
@@ -435,6 +440,19 @@ Future<bool> _indexPendingImages(
         error,
         stackTrace,
       );
+      try {
+        Db.instance.recordFailedImage(
+          img.albumId,
+          img.pathStr,
+          img.modifiedTime,
+          error.toString(),
+        );
+      } catch (recordError) {
+        _log.warning(
+          'Could not record failed image ${img.pathStr}.',
+          recordError,
+        );
+      }
       errorsCount++;
       completed++;
       if (!_send(
@@ -458,21 +476,6 @@ Future<bool> _indexPendingImages(
       continue;
     }
 
-    completed++;
-    if (!_send(
-      controller,
-      cancelled,
-      IndexProgress(
-        current: alreadyIndexed + completed,
-        total: totalImages,
-        errors: errorsCount,
-        currentPath: img.pathStr,
-        currentAlbum: img.albumPath,
-      ),
-    )) {
-      break;
-    }
-
     batch.add(
       _EncodedImage(
         pathStr: img.pathStr,
@@ -489,10 +492,29 @@ Future<bool> _indexPendingImages(
     if (batch.length == kBatchSize) {
       await flushBatch();
     }
+
+    completed++;
+    // Saved before reporting progress, so a pause never loses this photo.
+    if (!_send(
+      controller,
+      cancelled,
+      IndexProgress(
+        current: alreadyIndexed + completed,
+        total: totalImages,
+        errors: errorsCount,
+        currentPath: img.pathStr,
+        currentAlbum: img.albumPath,
+      ),
+    )) {
+      break;
+    }
   }
 
-  if (!cancelled.value) await flushBatch();
-  return !cancelled.value && errorsCount == 0;
+  // Also on pause: photos already encoded are kept instead of being redone.
+  await flushBatch();
+  // Failed photos are remembered (failed_images), so they no longer keep the
+  // album incomplete forever.
+  return !cancelled.value;
 }
 
 /// Update the album record with the current image count.
@@ -558,6 +580,7 @@ Stream<IndexProgress> indexAlbum({
     );
 
     // Handle deleted files.
+    db.pruneFailedImages(albumId, imagePaths.toSet());
     if (isUpdate) {
       final currentPaths = imagePaths.toSet();
       final toDelete = existingPaths
@@ -592,11 +615,17 @@ Stream<IndexProgress> indexAlbum({
 /// Index a list of image file paths directly (for mobile album selection).
 /// When [isUpdate] is true, skips already-indexed files and removes deleted
 /// file records.
+///
+/// With [incremental], [imagePaths] holds only photos added since the last
+/// run (not the whole album): nothing is treated as deleted and the album's
+/// photo total is extended instead of replaced. This is what makes a new
+/// photo show up in seconds instead of re-listing a whole big album.
 Stream<IndexProgress> indexImages({
   required String albumName,
   String? displayName,
   required List<String> imagePaths,
   required bool isUpdate,
+  bool incremental = false,
 }) {
   return _runStream((controller, cancelled) async {
     final db = Db.instance;
@@ -609,7 +638,7 @@ Stream<IndexProgress> indexImages({
     if (existing != null) {
       albumId = existing.id;
       db.updateFolderDisplayName(albumId, effectiveDisplayName);
-      existingPaths = isUpdate
+      existingPaths = isUpdate && !incremental
           ? db.getIndexedFilePaths(albumId).toSet()
           : <String>{};
     } else {
@@ -620,8 +649,6 @@ Stream<IndexProgress> indexImages({
       );
     }
 
-    final total = imagePaths.length;
-
     final pending = await _collectPending(
       db: db,
       albumId: albumId,
@@ -631,6 +658,10 @@ Stream<IndexProgress> indexImages({
     );
 
     final toEncode = pending;
+    final previousTotal = existing?.totalImageCount ?? 0;
+    final total = incremental
+        ? previousTotal + toEncode.length
+        : imagePaths.length;
     final alreadyIndexed = total - toEncode.length;
     _updateAlbumRecord(db, albumId, now, total, false);
 
@@ -642,8 +673,9 @@ Stream<IndexProgress> indexImages({
       totalImages: total,
     );
 
-    // Handle deleted files.
-    if (isUpdate) {
+    // Handle deleted files (a full listing is needed to know them).
+    if (!incremental) db.pruneFailedImages(albumId, imagePaths.toSet());
+    if (isUpdate && !incremental) {
       final currentPaths = imagePaths.toSet();
       final toDelete = existingPaths
           .where((path) => !currentPaths.contains(path))
@@ -694,8 +726,12 @@ Future<List<AlbumUpdateInfo>> checkForUpdates() async {
 
     final diskPaths = diskPathsList.toSet();
     final dbPaths = db.getIndexedFilePaths(album.id).toSet();
+    final failedPaths = db.getFailedImages(album.id).keys.toSet();
 
-    final newPaths = diskPaths.difference(dbPaths).toList();
+    final newPaths = diskPaths
+        .difference(dbPaths)
+        .difference(failedPaths)
+        .toList();
     final deletedPaths = dbPaths.difference(diskPaths).toList();
 
     if (newPaths.isNotEmpty || deletedPaths.isNotEmpty) {

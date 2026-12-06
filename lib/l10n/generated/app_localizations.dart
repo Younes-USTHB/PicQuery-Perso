@@ -1047,6 +1047,18 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @autoIndexNewPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Index new photos automatically'**
+  String get autoIndexNewPhotos;
+
+  /// No description provided for @autoIndexNewPhotosDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new photos to the index as soon as they appear while PicQuery is open. Off: they are only marked as an update.'**
+  String get autoIndexNewPhotosDescription;
+
   /// No description provided for @preparingAlbum.
   ///
   /// In en, this message translates to:

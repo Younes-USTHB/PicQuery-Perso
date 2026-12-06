@@ -546,6 +546,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String get autoIndexNewPhotos => 'Index new photos automatically';
+
+  @override
+  String get autoIndexNewPhotosDescription =>
+      'Add new photos to the index as soon as they appear while PicQuery is open. Off: they are only marked as an update.';
+
+  @override
   String preparingAlbum(Object current, Object total) {
     return 'Preparing album… $current / $total';
   }

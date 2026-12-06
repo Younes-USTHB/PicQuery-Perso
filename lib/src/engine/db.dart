@@ -237,6 +237,18 @@ class Db {
       _conn.execute('ROLLBACK');
       rethrow;
     }
+    // Photos that could not be indexed, remembered per album with the file's
+    // modification time. A resumed or updated index skips them until the file
+    // changes, instead of retrying them forever and never completing.
+    _conn.execute('''
+      CREATE TABLE IF NOT EXISTS failed_images (
+        folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+        file_path TEXT NOT NULL,
+        modified_time INTEGER NOT NULL,
+        reason TEXT,
+        PRIMARY KEY (folder_id, file_path)
+      )
+    ''');
     _conn.execute('''
       CREATE TABLE IF NOT EXISTS vector_images (
         rowid INTEGER PRIMARY KEY,
@@ -475,6 +487,77 @@ class Db {
       stmt.dispose();
     }
     return ids.keys.toSet();
+  }
+
+  // ---- Failed images ----
+
+  /// Remember that [filePath] could not be indexed in [folderId].
+  void recordFailedImage(
+    int folderId,
+    String filePath,
+    int modifiedTime,
+    String reason,
+  ) {
+    _conn.execute(
+      'INSERT OR REPLACE INTO failed_images (folder_id, file_path, modified_time, reason) '
+      'VALUES (?1, ?2, ?3, ?4)',
+      [folderId, filePath, modifiedTime, reason],
+    );
+  }
+
+  /// Known failures of an album: file path -> modification time at failure.
+  Map<String, int> getFailedImages(int folderId) {
+    return {
+      for (final row in _conn.select(
+        'SELECT file_path, modified_time FROM failed_images WHERE folder_id = ?1',
+        [folderId],
+      ))
+        row['file_path'] as String: row['modified_time'] as int,
+    };
+  }
+
+  int getFailedImageCount(int folderId) {
+    final rows = _conn.select(
+      'SELECT COUNT(*) AS c FROM failed_images WHERE folder_id = ?1',
+      [folderId],
+    );
+    return rows.first['c'] as int;
+  }
+
+  /// Forget failures of photos that now indexed successfully or no longer
+  /// exist, in every album.
+  void clearFailedImages(Iterable<String> filePaths) {
+    final paths = filePaths.toList();
+    for (var i = 0; i < paths.length; i += _kDeleteChunk) {
+      final chunk = paths.sublist(
+        i,
+        i + _kDeleteChunk > paths.length ? paths.length : i + _kDeleteChunk,
+      );
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      _conn.execute(
+        'DELETE FROM failed_images WHERE file_path IN ($placeholders)',
+        chunk,
+      );
+    }
+  }
+
+  /// Forget failures of [folderId] whose file is no longer in the album.
+  void pruneFailedImages(int folderId, Set<String> currentPaths) {
+    final gone = getFailedImages(
+      folderId,
+    ).keys.where((path) => !currentPaths.contains(path)).toList();
+    if (gone.isEmpty) return;
+    for (var i = 0; i < gone.length; i += _kDeleteChunk) {
+      final chunk = gone.sublist(
+        i,
+        i + _kDeleteChunk > gone.length ? gone.length : i + _kDeleteChunk,
+      );
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      _conn.execute(
+        'DELETE FROM failed_images WHERE folder_id = ? AND file_path IN ($placeholders)',
+        [folderId, ...chunk],
+      );
+    }
   }
 
   /// Check if an image is already indexed (by path and unchanged mtime).
