@@ -546,6 +546,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String loadMoreShort(Object count) {
+    return 'Load $count more';
+  }
+
+  @override
+  String resultCountRange(Object min, Object max) {
+    return 'Between $min and $max';
+  }
+
+  @override
+  String get loadMoreResults => 'Load more results at the end';
+
+  @override
+  String loadMoreResultsDescription(Object count) {
+    return 'Adds $count more results each time you reach the end of the list.';
+  }
+
+  @override
+  String resultsCount(Object count) {
+    return '$count results';
+  }
+
+  @override
+  String resultsShown(Object shown, Object total) {
+    return '$shown of $total shown';
+  }
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortRelevance => 'Relevance';
+
+  @override
+  String get sortDate => 'Date';
+
+  @override
+  String get sortFileName => 'File name';
+
+  @override
+  String get sortAlbum => 'Album';
+
+  @override
+  String get reverseOrder => 'Reverse order';
+
+  @override
+  String get displayOptions => 'Display';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String viewGridColumns(Object count) {
+    return '$count per row';
+  }
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get filterPeriod => 'Period';
+
+  @override
+  String get filterMinScore => 'Minimum score';
+
+  @override
+  String filterMinScoreValue(Object value) {
+    return '$value% of the best match';
+  }
+
+  @override
+  String get resetFilters => 'Reset';
+
+  @override
+  String loadMoreButton(Object count) {
+    return 'Load $count more (the list will be re-sorted)';
+  }
+
+  @override
+  String resultsAdded(Object count) {
+    return '$count results added';
+  }
+
+  @override
+  String get endOfResults => 'No more results';
+
+  @override
+  String get newResultBadge => 'New';
+
+  @override
   String get backgroundNotificationsOff =>
       'Notifications are off for PicQuery: indexing still continues in the background, but its progress notification is hidden. You can turn them on in Android settings.';
 

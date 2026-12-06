@@ -232,6 +232,35 @@ Future<List<SearchResult>> searchByImageWithFilters({
   return results;
 }
 
+/// Parameters of the latest search, so more results can be fetched without
+/// encoding the query again.
+({List<double> embedding, List<int> albumIds, int? modifiedAfter})?
+_lastSearch;
+
+/// Re-runs the latest text or image search with a larger [limit] (the
+/// results are always the best [limit] matches, so the first ones are the
+/// same as before). Returns an empty list when there was no search yet.
+Future<List<SearchResult>> searchMoreResults({required int limit}) async {
+  final last = _lastSearch;
+  if (last == null) return const [];
+  return _searchByEmbedding(
+    last.embedding,
+    limit,
+    last.albumIds,
+    modifiedAfter: last.modifiedAfter,
+  );
+}
+
+String? _albumLabel(String? album) {
+  if (album == null || album.isEmpty) return null;
+  // Desktop albums are stored as folder paths: show the folder name.
+  if (album.contains('/') || album.contains(r'\')) {
+    final parts = album.split(RegExp(r'[\\/]')).where((p) => p.isNotEmpty);
+    return parts.isEmpty ? album : parts.last;
+  }
+  return album;
+}
+
 /// KNN lookup + distance→similarity conversion + metadata join, shared by
 /// both search entry points.
 Future<List<SearchResult>> _searchByEmbedding(
@@ -240,6 +269,11 @@ Future<List<SearchResult>> _searchByEmbedding(
   List<int> albumIds, {
   int? modifiedAfter,
 }) async {
+  _lastSearch = (
+    embedding: embedding,
+    albumIds: List.unmodifiable(albumIds),
+    modifiedAfter: modifiedAfter,
+  );
   final db = Db.instance;
   final knnResults = db.knnSearchWithFilters(
     embedding,
@@ -251,16 +285,21 @@ Future<List<SearchResult>> _searchByEmbedding(
   final results = <SearchResult>[];
   var missingMetadata = 0;
   for (final hit in knnResults) {
-    final image = db.getImageById(hit.rowid);
+    final image = db.getImageDetailsById(hit.rowid);
     if (image == null) {
       missingMetadata++;
       continue;
     }
     results.add(
       SearchResult(
-        filePath: image.$1,
-        fileName: image.$2,
+        filePath: image.filePath,
+        fileName: image.fileName,
         similarity: similarityFromDistance(hit.distance),
+        albumName: _albumLabel(image.album),
+        modifiedTime: image.modifiedTime,
+        fileSize: image.fileSize,
+        width: image.width,
+        height: image.height,
       ),
     );
   }

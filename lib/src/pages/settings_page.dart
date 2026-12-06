@@ -12,6 +12,7 @@ import 'package:picquery_app/src/utils/toast_helper.dart';
 import 'package:picquery_app/src/utils/index_backup.dart';
 import 'package:picquery_app/src/utils/color_scheme.dart';
 import 'package:picquery_app/src/utils/adaptive_display.dart';
+import 'package:picquery_app/src/widgets/result_count_dialog.dart';
 import 'package:picquery_app/src/utils/localization.dart';
 import 'package:picquery_app/src/widgets/app_menu_button.dart';
 import 'package:picquery_app/src/pages/logs_page.dart';
@@ -29,6 +30,9 @@ class SettingsPage extends WatchingWidget {
     final themeMode = watchValue((ThemeManager m) => m.themeMode);
     final appLocale = watchValue((LocaleManager m) => m.selection);
     final resultLimit = watchValue((SearchManager m) => m.resultLimit);
+    final loadMoreResults = watchValue(
+      (SearchManager m) => m.loadMoreResults,
+    );
     final autoUpdateIndexOnStartup = watchValue(
       (IndexingManager m) => m.autoUpdateIndexOnStartup,
     );
@@ -102,13 +106,29 @@ class SettingsPage extends WatchingWidget {
               context,
               title: context.l10n.search,
               children: [
-                _buildSelectionRow<int>(
-                  icon: Icons.format_list_numbered_rounded,
-                  title: context.l10n.searchResultCount,
-                  value: resultLimit,
-                  values: SearchManager.resultLimitOptions,
-                  labelFor: (value) => '$value',
-                  onChanged: searchManager.setResultLimit,
+                ListTile(
+                  leading: const Icon(Icons.format_list_numbered_rounded),
+                  title: Text(context.l10n.searchResultCount),
+                  trailing: Text(
+                    '$resultLimit',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  onTap: () async {
+                    final value = await showResultCountDialog(
+                      context,
+                      resultLimit,
+                    );
+                    if (value != null) searchManager.setResultLimit(value);
+                  },
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.expand_more_rounded),
+                  title: Text(context.l10n.loadMoreResults),
+                  subtitle: Text(
+                    context.l10n.loadMoreResultsDescription(resultLimit),
+                  ),
+                  value: loadMoreResults,
+                  onChanged: searchManager.setLoadMoreResults,
                 ),
                 SwitchListTile(
                   secondary: const Icon(Icons.autorenew),

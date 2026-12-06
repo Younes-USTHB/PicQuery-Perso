@@ -10,10 +10,74 @@ class SearchManager {
   static const int maxRecentSearches = 10;
   static const int maxRecentViewedPhotos = 10;
   static const int defaultResultLimit = 50;
-  static const List<int> resultLimitOptions = [25, 50, 100];
+  static const int minResultLimit = 1;
+  static const int maxResultLimit = 1000;
+
+  /// Upper bound of results kept when "load more" keeps adding batches.
+  static const int maxLoadedResults = 5000;
+  static const int minGridColumns = 1;
+  static const int maxGridColumns = 6;
+  static const int defaultGridColumns = 3;
 
   final selectedAlbumIds = ValueNotifier<Set<int>>({});
   final resultLimit = ValueNotifier<int>(_storedResultLimit());
+
+  /// Fetch more results (batches of [resultLimit]) when reaching the end.
+  final loadMoreResults = ValueNotifier<bool>(
+    SettingsStore.getLoadMoreResults(),
+  );
+  final viewMode = ValueNotifier<ResultsViewMode>(
+    ResultsViewMode.values
+            .where((m) => m.name == SettingsStore.getResultsViewMode())
+            .firstOrNull ??
+        ResultsViewMode.grid,
+  );
+  final gridColumns = ValueNotifier<int>(
+    (SettingsStore.getResultsGridColumns() ?? defaultGridColumns).clamp(
+      minGridColumns,
+      maxGridColumns,
+    ),
+  );
+  final sortField = ValueNotifier<ResultsSortField>(
+    ResultsSortField.values
+            .where((f) => f.name == SettingsStore.getResultsSortField())
+            .firstOrNull ??
+        ResultsSortField.relevance,
+  );
+  final sortReversed = ValueNotifier<bool>(
+    SettingsStore.getResultsSortReversed(),
+  );
+
+  /// Default order (best match first): new results naturally go at the end.
+  bool get isDefaultOrder =>
+      sortField.value == ResultsSortField.relevance && !sortReversed.value;
+
+  void setLoadMoreResults(bool value) {
+    loadMoreResults.value = value;
+    SettingsStore.setLoadMoreResults(value);
+  }
+
+  void setViewMode(ResultsViewMode mode) {
+    viewMode.value = mode;
+    SettingsStore.setResultsViewMode(mode.name);
+  }
+
+  void setGridColumns(int columns) {
+    final value = columns.clamp(minGridColumns, maxGridColumns);
+    if (value == gridColumns.value) return;
+    gridColumns.value = value;
+    SettingsStore.setResultsGridColumns(value);
+  }
+
+  void setSortField(ResultsSortField field) {
+    sortField.value = field;
+    SettingsStore.setResultsSortField(field.name);
+  }
+
+  void setSortReversed(bool value) {
+    sortReversed.value = value;
+    SettingsStore.setResultsSortReversed(value);
+  }
   final timeRange = ValueNotifier<SearchTimeRange>(SearchTimeRange.anyTime);
   final isCustomScope = ValueNotifier<bool>(false);
   final recentSearches = ValueNotifier<List<String>>(
@@ -47,7 +111,7 @@ class SearchManager {
   }
 
   void setResultLimit(int limit) {
-    if (!resultLimitOptions.contains(limit)) return;
+    if (limit < minResultLimit || limit > maxResultLimit) return;
     resultLimit.value = limit;
     SettingsStore.setSearchResultLimit(limit);
   }
@@ -56,7 +120,9 @@ class SearchManager {
     final value = SettingsStore.getSearchResultLimit(
       defaultValue: defaultResultLimit,
     );
-    return resultLimitOptions.contains(value) ? value : defaultResultLimit;
+    return value >= minResultLimit && value <= maxResultLimit
+        ? value
+        : defaultResultLimit;
   }
 
   /// Records a search query: moves it to the front (deduped) and caps the

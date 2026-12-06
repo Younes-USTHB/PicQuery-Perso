@@ -153,10 +153,24 @@ class SearchResult {
   final String fileName;
   final double similarity;
 
+  /// Display name of (one of) the album(s) containing the photo.
+  final String? albumName;
+
+  /// File modification time, seconds since epoch.
+  final int? modifiedTime;
+  final int? fileSize;
+  final int? width;
+  final int? height;
+
   const SearchResult({
     required this.filePath,
     required this.fileName,
     required this.similarity,
+    this.albumName,
+    this.modifiedTime,
+    this.fileSize,
+    this.width,
+    this.height,
   });
 
   @override
