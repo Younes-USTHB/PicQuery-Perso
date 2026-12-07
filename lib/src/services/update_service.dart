@@ -88,6 +88,8 @@ class AppRelease {
   }
 }
 
+const bool _kPersoBuild = true;
+
 /// Network, persistent package verification and OS installer handoff.
 class UpdateService {
   UpdateService({
@@ -159,6 +161,10 @@ class UpdateService {
   }
 
   Future<AppRelease?> latestRelease() async {
+    // PicQuery Perso is installed apart from the official app: offering the
+    // official release here would install a second, different app. Updates
+    // come from the PicQuery-Perso releases instead.
+    if (_kPersoBuild) return null;
     final response = await _get(_releaseEndpoint);
     final body = await utf8.decoder.bind(response.timeout(_idleTimeout)).join();
     final json = jsonDecode(body) as Map<String, dynamic>;

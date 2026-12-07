@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Grey" "\0"
-            VALUE "FileDescription", "PicQuery" "\0"
+            VALUE "FileDescription", "PicQuery Perso" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "picquery_app" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Grey. All rights reserved." "\0"
             VALUE "OriginalFilename", "picquery_app.exe" "\0"
-            VALUE "ProductName", "PicQuery" "\0"
+            VALUE "ProductName", "PicQuery Perso" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

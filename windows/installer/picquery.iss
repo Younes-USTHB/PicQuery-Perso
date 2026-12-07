@@ -5,12 +5,13 @@
   #error AppFileVersion must be provided with /DAppFileVersion=<numeric version>
 #endif
 
-#define AppName "PicQuery"
+#define AppName "PicQuery Perso"
 #define AppPublisher "Grey"
 #define AppExeName "picquery_app.exe"
 
 [Setup]
-AppId={{A038B7D8-75D8-43CD-B917-74DBF06DFD71}
+; Separate AppId: installs next to the official PicQuery instead of replacing it.
+AppId={{7A081791-479E-4D0D-8231-A180D1721900}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -21,7 +22,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..
-OutputBaseFilename=PicQuery-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=PicQuery-Perso-{#AppVersion}-windows-x64-setup
 SetupIconFile=..\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2/ultra64
@@ -37,6 +38,7 @@ VersionInfoCompany={#AppPublisher}
 [Languages]
 Name: "chinesesimp"; MessagesFile: "ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:picquery_app/src/utils/app_data_dir.dart';
 import 'package:picquery_app/src/engine/db.dart';
 import 'package:picquery_app/src/managers/indexing_manager.dart';
 import 'package:picquery_app/src/utils/localization.dart';
@@ -19,7 +20,7 @@ class IndexBackup {
   static const _dbName = 'picquery_v2.db';
 
   static Future<File> _pendingImportFile() async {
-    final dir = await getApplicationDocumentsDirectory();
+    final dir = await appDataDirectory();
     return File('${dir.path}/$_dbName.import');
   }
 
@@ -47,6 +48,19 @@ class IndexBackup {
       if (await out.exists()) await out.delete();
       Db.instance.exportTo(out.path);
       if (!context.mounted) return;
+      if (!Platform.isAndroid && !Platform.isIOS) {
+        // On a computer: choose a folder and save the file there.
+        final folder = await FilePicker.getDirectoryPath(
+          dialogTitle: context.l10n.exportIndex,
+        );
+        if (folder == null) return;
+        final name = out.uri.pathSegments.last;
+        final dest = File('$folder${Platform.pathSeparator}$name');
+        await out.copy(dest.path);
+        await out.delete();
+        Toast.showMessage(dest.path);
+        return;
+      }
       final box = context.findRenderObject() as RenderBox?;
       await SharePlus.instance.share(
         ShareParams(
