@@ -546,6 +546,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeApp => 'Close app';
 
   @override
+  String get computeBackend => 'Image model runs on';
+
+  @override
+  String get computeBackendAuto => 'Automatic';
+
+  @override
+  String get computeBackendCpu => 'Processor (CPU)';
+
+  @override
+  String get computeBackendGpu => 'Graphics card (GPU)';
+
+  @override
+  String computeBackendCurrent(Object providers) {
+    return 'In use: $providers. Changes apply after restarting PicQuery.';
+  }
+
+  @override
+  String get restartToApply => 'Restart PicQuery to apply this change.';
+
+  @override
   String loadMoreShort(Object count) {
     return 'Load $count more';
   }

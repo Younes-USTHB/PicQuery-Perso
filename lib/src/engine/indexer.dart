@@ -235,6 +235,9 @@ Future<_PendingImage?> _buildPendingImage({
   );
 }
 
+/// Photos per "Index pace" log line.
+const _kTimingWindow = 100;
+
 /// How many photos to check between two pauses that give the UI a frame.
 const _kPrepareYieldEvery = 250;
 
@@ -321,6 +324,13 @@ Future<bool> _indexPendingImages(
   var minImageTimeUs = 0;
   var maxImageTimeUs = 0;
   var lastLoggedProgressBucket = -1;
+  // Rolling summary every [_kTimingWindow] photos: where the time goes
+  // (reading/decoding the file vs. running the model) and the real pace.
+  var windowCount = 0;
+  var windowReadUs = 0;
+  var windowDecodeUs = 0;
+  var windowEncodeUs = 0;
+  final windowWatch = Stopwatch()..start();
   final batch = <_EncodedImage>[];
 
   Future<void> flushBatch() async {
@@ -393,6 +403,28 @@ Future<bool> _indexPendingImages(
         minImageTimeUs = imageTimeUs;
       }
       if (imageTimeUs > maxImageTimeUs) maxImageTimeUs = imageTimeUs;
+
+      windowCount++;
+      windowReadUs += preprocessed.timings.readAndHeader.inMicroseconds;
+      windowDecodeUs += preprocessed.timings.decode.inMicroseconds;
+      windowEncodeUs += encodeElapsed.inMicroseconds;
+      if (windowCount == _kTimingWindow) {
+        final wallMs = windowWatch.elapsedMicroseconds / windowCount / 1000;
+        _log.info(
+          'Index pace (last $windowCount photos): '
+          '${wallMs.toStringAsFixed(0)} ms/photo '
+          '(${(1000 / wallMs).toStringAsFixed(2)} photos/s); average '
+          'read=${(windowReadUs / windowCount / 1000).toStringAsFixed(1)}ms, '
+          'decode=${(windowDecodeUs / windowCount / 1000).toStringAsFixed(1)}ms, '
+          'model=${(windowEncodeUs / windowCount / 1000).toStringAsFixed(1)}ms; '
+          'providers=${OrtEngine.instance.activeProviders}.',
+        );
+        windowCount = 0;
+        windowReadUs = 0;
+        windowDecodeUs = 0;
+        windowEncodeUs = 0;
+        windowWatch.reset();
+      }
 
       final processed = index + 1;
       final progressBucket = processed * 10 ~/ totalPending;

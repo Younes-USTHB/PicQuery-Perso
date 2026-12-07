@@ -532,6 +532,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get closeApp => '关闭应用';
 
   @override
+  String get computeBackend => '图像模型运行于';
+
+  @override
+  String get computeBackendAuto => '自动';
+
+  @override
+  String get computeBackendCpu => '处理器 (CPU)';
+
+  @override
+  String get computeBackendGpu => '显卡 (GPU)';
+
+  @override
+  String computeBackendCurrent(Object providers) {
+    return '当前使用：$providers。重启 PicQuery 后生效。';
+  }
+
+  @override
+  String get restartToApply => '重启 PicQuery 以应用此更改。';
+
+  @override
   String loadMoreShort(Object count) {
     return '再加载 $count 个';
   }
@@ -1337,6 +1357,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get closeApp => '關閉應用程式';
+
+  @override
+  String get computeBackend => '影像模型執行於';
+
+  @override
+  String get computeBackendAuto => '自動';
+
+  @override
+  String get computeBackendCpu => '處理器 (CPU)';
+
+  @override
+  String get computeBackendGpu => '顯示卡 (GPU)';
+
+  @override
+  String computeBackendCurrent(Object providers) {
+    return '目前使用：$providers。重新啟動 PicQuery 後生效。';
+  }
+
+  @override
+  String get restartToApply => '重新啟動 PicQuery 以套用此變更。';
 
   @override
   String loadMoreShort(Object count) {

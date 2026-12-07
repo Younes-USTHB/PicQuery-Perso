@@ -1047,6 +1047,42 @@ abstract class AppLocalizations {
   /// **'Close app'**
   String get closeApp;
 
+  /// No description provided for @computeBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Image model runs on'**
+  String get computeBackend;
+
+  /// No description provided for @computeBackendAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get computeBackendAuto;
+
+  /// No description provided for @computeBackendCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor (CPU)'**
+  String get computeBackendCpu;
+
+  /// No description provided for @computeBackendGpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card (GPU)'**
+  String get computeBackendGpu;
+
+  /// No description provided for @computeBackendCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'In use: {providers}. Changes apply after restarting PicQuery.'**
+  String computeBackendCurrent(Object providers);
+
+  /// No description provided for @restartToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart PicQuery to apply this change.'**
+  String get restartToApply;
+
   /// No description provided for @loadMoreShort.
   ///
   /// In en, this message translates to:
