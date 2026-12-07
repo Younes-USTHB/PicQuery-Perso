@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:picquery_app/src/engine/api.dart';
 import 'package:picquery_app/src/models/search_state.dart';
 import 'package:picquery_app/src/utils/color_scheme.dart';
@@ -163,6 +165,19 @@ class SearchResultsViewState extends State<SearchResultsView> {
     }
   }
 
+  /// On a computer: Ctrl + mouse wheel changes the number of columns.
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || !_isGrid) return;
+    if (!HardwareKeyboard.instance.isControlPressed) return;
+    final dy = event.scrollDelta.dy;
+    if (dy == 0) return;
+    widget.onColumnsChanged(widget.columns + (dy > 0 ? 1 : -1));
+  }
+
+  void _changeColumns(int delta) {
+    if (_isGrid) widget.onColumnsChanged(widget.columns + delta);
+  }
+
   void _onPointerUp(PointerEvent event) {
     _pointers.remove(event.pointer);
     if (_pointers.length < 2) _pinchStartDistance = null;
@@ -173,11 +188,29 @@ class SearchResultsViewState extends State<SearchResultsView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         _width = constraints.maxWidth;
-        return Listener(
+        // Ctrl + / Ctrl - also change the number of columns on a computer.
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.equal, control: true): () =>
+                _changeColumns(-1),
+            const SingleActivator(LogicalKeyboardKey.numpadAdd, control: true):
+                () => _changeColumns(-1),
+            const SingleActivator(LogicalKeyboardKey.minus, control: true): () =>
+                _changeColumns(1),
+            const SingleActivator(
+              LogicalKeyboardKey.numpadSubtract,
+              control: true,
+            ): () =>
+                _changeColumns(1),
+          },
+          child: Focus(
+            autofocus: !(Platform.isAndroid || Platform.isIOS),
+            child: Listener(
           onPointerDown: _onPointerDown,
           onPointerMove: _onPointerMove,
           onPointerUp: _onPointerUp,
           onPointerCancel: _onPointerUp,
+          onPointerSignal: _onPointerSignal,
           child: NotificationListener<ScrollNotification>(
             onNotification: _onScroll,
             child: Stack(
@@ -223,6 +256,8 @@ class SearchResultsViewState extends State<SearchResultsView> {
                   ),
               ],
             ),
+          ),
+        ),
           ),
         );
       },

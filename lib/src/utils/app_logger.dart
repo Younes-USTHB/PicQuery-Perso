@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:picquery_app/src/utils/app_data_dir.dart';
 import 'package:picquery_app/src/utils/log_redactor.dart';
 
 /// Captures only records emitted through [Logger] and persists them by day.
@@ -24,7 +24,7 @@ class AppLogger with WidgetsBindingObserver {
   Directory get logDirectory => _logDirectory;
 
   Future<void> initialize() async {
-    final appDirectory = await getApplicationDocumentsDirectory();
+    final appDirectory = await appDataDirectory();
     _logDirectory = Directory(
       '${appDirectory.path}${Platform.pathSeparator}logs',
     );

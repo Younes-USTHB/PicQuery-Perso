@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:picquery_app/src/utils/app_data_dir.dart';
 import 'package:picquery_app/src/engine/api.dart';
 import 'package:picquery_app/src/utils/models_config.dart';
 import 'package:picquery_app/src/utils/index_backup.dart';
@@ -28,7 +28,7 @@ typedef AppInitializer = Future<void> Function(
 /// indexing from racing model initialization.
 Future<void> initializeApp(ValueChanged<StartupProgress> onProgress) async {
   onProgress(const StartupProgress(StartupStage.database));
-  final appDir = await getApplicationDocumentsDirectory();
+  final appDir = await appDataDirectory();
   final dbPath = '${appDir.path}/picquery_v2.db';
   await IndexBackup.applyPendingImport(dbPath);
   await initDb(dbPath: dbPath);

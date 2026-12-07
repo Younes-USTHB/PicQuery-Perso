@@ -1,4 +1,4 @@
-name: Build PicQuery Perso (APK)
+name: Build PicQuery Perso (Android + Windows)
 
 on:
   push:
@@ -75,18 +75,63 @@ jobs:
           path: PicQuery-*-android-arm64.apk
           if-no-files-found: error
 
-      - name: Publish release with the APK
+  build-windows:
+    name: Build Windows installer
+    needs: prepare-models
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter and model assets
+        uses: ./.github/actions/setup-flutter
+
+      - name: Build and package Windows app
+        shell: bash
+        env:
+          PICQUERY_MODELS_BUNDLE_DIR: generated-models
+        run: bash ci/build.sh windows "2.1.1-perso.${{ github.run_number }}" "$(date +%y%m%d)${{ github.run_number }}"
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: picquery-perso-windows
+          path: PicQuery-Perso-*-windows-x64-setup.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [build-android, build-windows]
+    # Publish the APK even if the Windows build failed.
+    if: ${{ always() && needs.build-android.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          path: outputs
+          pattern: picquery-perso-*
+
+      - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk=$(ls PicQuery-*-android-arm64.apk | head -1)
-          # Unique name per build, so a browser never confuses it with an
+          n="${{ github.run_number }}"
+          files=()
+          apk=$(ls outputs/picquery-perso-android/PicQuery-*-android-arm64.apk | head -1)
+          # Unique names per build, so a browser never confuses them with an
           # older download of the same file.
-          name="PicQuery-Perso-build-${{ github.run_number }}.apk"
-          cp "$apk" "$name"
-          gh release create "build-${{ github.run_number }}" "$name" \
+          cp "$apk" "PicQuery-Perso-build-$n.apk"
+          files+=("PicQuery-Perso-build-$n.apk")
+          exe=$(ls outputs/picquery-perso-windows/*-windows-x64-setup.exe 2>/dev/null | head -1 || true)
+          if [ -n "$exe" ]; then
+            cp "$exe" "PicQuery-Perso-build-$n-windows-setup.exe"
+            files+=("PicQuery-Perso-build-$n-windows-setup.exe")
+          fi
+          gh release create "build-$n" "${files[@]}" \
             --repo "${{ github.repository }}" \
-            --title "PicQuery Perso build ${{ github.run_number }}" \
-            --notes "Version personnelle : indexation en arrière-plan + export/import de l'index." \
+            --title "PicQuery Perso build $n" \
+            --notes "Version personnelle. Android : PicQuery-Perso-build-$n.apk. Windows : PicQuery-Perso-build-$n-windows-setup.exe (si présent)." \
             --latest

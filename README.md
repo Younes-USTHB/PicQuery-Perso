@@ -2,7 +2,9 @@
 
 Version personnelle de [PicQuery](https://github.com/greyovo/PicQuery) (recherche de photos en langage naturel, 100 % hors ligne), avec deux ajouts pensés pour les grosses galeries (des dizaines de milliers de photos).
 
-**Télécharger l'APK :** page [Releases](../../releases/latest) → `PicQuery-Perso-build-N.apk` (un nom différent à chaque build).
+**Télécharger :** page [Releases](../../releases/latest) →
+- Android : `PicQuery-Perso-build-N.apk`
+- Windows : `PicQuery-Perso-build-N-windows-setup.exe` (installateur non signé : au premier lancement, « Informations complémentaires » puis « Exécuter quand même »)
 
 ## Ce qui change par rapport à l'original
 
@@ -72,10 +74,21 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 - **Filtres** (sur les résultats chargés) : albums, période (7 jours, 30 jours, 1 an), score minimum.
 - **Barre de défilement** à droite, qu'on peut attraper et faire glisser, avec une bulle `#250 / 500` pendant le défilement.
 
-### 8. Spécifique à cette version perso
+### 8. Version Windows
+
+Toutes les améliorations qui ne sont pas propres à Android (résultats, gros dossiers, reprise, export/import) sont aussi dans la version PC. Spécificités :
+
+- Elle s'installe **à côté** de PicQuery officiel (nom « PicQuery Perso », identifiant d'installation distinct, dossier `%LOCALAPPDATA%\Programs\PicQuery Perso`).
+- Index, réglages et journaux sont rangés dans `%APPDATA%\Grey\PicQuery Perso`, et non dans le dossier Documents partagé avec l'officiel.
+- L'export de l'index demande un dossier d'enregistrement au lieu du menu de partage.
+- Ctrl + molette, ou Ctrl + / Ctrl -, change le nombre d'images par ligne.
+- La proposition de mise à jour vers la version officielle est désactivée (elle installerait une autre appli).
+- Installateur en anglais, chinois ou français selon la langue de Windows.
+
+### 9. Spécifique à cette version perso
 
 - Identifiant d'appli `me.grey.picquery.perso` et nom « PicQuery Perso » : elle s'installe **à côté** de la version officielle sans conflit (chacune a son propre index).
-- Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (APK)* qui publie l'APK dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
+- Build automatique : chaque push sur `main` lance le workflow *Build PicQuery Perso (Android + Windows)* qui publie l'APK et l'installateur Windows dans les Releases. La clé de signature est générée par GitHub Actions et gardée dans le cache (aucune clé dans le dépôt). Si ce cache expire, une nouvelle clé est créée : il faut alors exporter l'index, désinstaller, réinstaller et réimporter.
 
 ## Fichiers modifiés
 
@@ -99,6 +112,9 @@ Avant, ajouter un très gros album pouvait figer l'appli pendant de longues minu
 | `lib/src/pages/search_results_page.dart`, `lib/src/widgets/search_results_view.dart` | Barre d'outils, tri, filtres, affichage liste / colonnes, textes, barre de défilement, chargement de résultats supplémentaires |
 | `lib/src/managers/search_manager.dart`, `lib/src/widgets/result_count_dialog.dart` | Nombre de résultats libre, réglages d'affichage et de tri mémorisés |
 | `lib/src/engine/api.dart`, `lib/src/engine/models.dart` | Infos des résultats (album, date, taille, résolution), `searchMoreResults()` |
+| `windows/installer/picquery.iss`, `windows/runner/*` | Nom « PicQuery Perso », identifiant d'installation distinct, installateur en français |
+| `lib/src/utils/app_data_dir.dart` (+ `app_startup`, `settings_store`, `app_logger`, `index_backup`) | Dossier de données propre sur ordinateur |
+| `lib/src/services/update_service.dart` | Pas de proposition de mise à jour vers l'officielle |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
 
 L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.

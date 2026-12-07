@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:picquery_app/src/utils/app_data_dir.dart';
 
 class SettingsStore {
   static const String _boxName = 'settings';
@@ -21,7 +24,12 @@ class SettingsStore {
       _box.put('skipped_update_version', version);
 
   static Future<void> init() async {
-    await Hive.initFlutter();
+    if (Platform.isAndroid || Platform.isIOS) {
+      await Hive.initFlutter();
+    } else {
+      // Own folder on computers, apart from the official PicQuery.
+      Hive.init((await appDataDirectory()).path);
+    }
     await Hive.openBox(_boxName);
   }
 
