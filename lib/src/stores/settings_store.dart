@@ -87,6 +87,16 @@ class SettingsStore {
   static const String _resultsSortFieldKey = 'search_sort_field';
   static const String _resultsSortReversedKey = 'search_sort_reversed';
 
+  static const String _computeBackendKey = 'compute_backend';
+
+  static String? getComputeBackend() {
+    final value = _box.get(_computeBackendKey);
+    return value is String ? value : null;
+  }
+
+  static Future<void> setComputeBackend(String value) =>
+      _box.put(_computeBackendKey, value);
+
   static bool getLoadMoreResults() =>
       _box.get(_loadMoreResultsKey, defaultValue: false) == true;
   static Future<void> setLoadMoreResults(bool value) =>

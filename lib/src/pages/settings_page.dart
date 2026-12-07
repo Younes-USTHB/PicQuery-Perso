@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:picquery_app/src/widgets/app_update_sheet.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -13,6 +15,7 @@ import 'package:picquery_app/src/utils/index_backup.dart';
 import 'package:picquery_app/src/utils/color_scheme.dart';
 import 'package:picquery_app/src/utils/adaptive_display.dart';
 import 'package:picquery_app/src/widgets/result_count_dialog.dart';
+import 'package:picquery_app/src/widgets/compute_backend_tile.dart';
 import 'package:picquery_app/src/utils/localization.dart';
 import 'package:picquery_app/src/widgets/app_menu_button.dart';
 import 'package:picquery_app/src/pages/logs_page.dart';
@@ -130,6 +133,7 @@ class SettingsPage extends WatchingWidget {
                   value: loadMoreResults,
                   onChanged: searchManager.setLoadMoreResults,
                 ),
+                if (Platform.isWindows) const ComputeBackendTile(),
                 SwitchListTile(
                   secondary: const Icon(Icons.autorenew),
                   title: Text(context.l10n.autoUpdateOnStartup),

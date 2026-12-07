@@ -186,3 +186,9 @@ class SearchResult {
           fileName == other.fileName &&
           similarity == other.similarity;
 }
+
+/// Where the image model runs (PicQuery Perso setting). [auto] keeps the
+/// built-in choice (GPU through DirectML on Windows); [cpu] forces the
+/// processor, often faster with an integrated GPU since photos are encoded
+/// one at a time; [gpu] prefers the graphics card when available.
+enum ComputeBackend { auto, cpu, gpu }

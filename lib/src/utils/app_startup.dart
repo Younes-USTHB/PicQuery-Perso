@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:picquery_app/src/utils/app_data_dir.dart';
 import 'package:picquery_app/src/engine/api.dart';
+import 'package:picquery_app/src/stores/settings_store.dart';
 import 'package:picquery_app/src/utils/models_config.dart';
 import 'package:picquery_app/src/utils/index_backup.dart';
 
@@ -32,6 +33,12 @@ Future<void> initializeApp(ValueChanged<StartupProgress> onProgress) async {
   final dbPath = '${appDir.path}/picquery_v2.db';
   await IndexBackup.applyPendingImport(dbPath);
   await initDb(dbPath: dbPath);
+  setComputeBackend(
+    ComputeBackend.values
+            .where((b) => b.name == SettingsStore.getComputeBackend())
+            .firstOrNull ??
+        ComputeBackend.auto,
+  );
   await initClipModels(
     onProgress: (completed, total) => onProgress(
       StartupProgress(

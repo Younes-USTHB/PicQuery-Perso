@@ -84,6 +84,11 @@ Toutes les améliorations qui ne sont pas propres à Android (résultats, gros d
 - Ctrl + molette, ou Ctrl + / Ctrl -, change le nombre d'images par ligne.
 - La proposition de mise à jour vers la version officielle est désactivée (elle installerait une autre appli).
 - Installateur en anglais, chinois ou français selon la langue de Windows.
+- **Réglage « Image model runs on »** (Paramètres, Windows) : Automatic (carte graphique via DirectML, comme l'original), Processor (CPU) ou Graphics card (GPU). Avec une puce graphique intégrée, le processeur est souvent plus rapide, car les photos sont analysées une par une. Le réglage indique le moteur réellement utilisé et s'applique au prochain démarrage.
+
+### Journal de vitesse
+
+Toutes les 100 photos, le journal (Paramètres → View logs) contient une ligne « Index pace » : temps réel par photo, photos par seconde, et la répartition moyenne entre lecture du fichier, décodage et modèle, avec le moteur utilisé. Pratique pour comparer CPU et GPU, ou repérer des photos lentes à lire (OneDrive, disque externe).
 
 ### 9. Spécifique à cette version perso
 
@@ -115,6 +120,7 @@ Toutes les améliorations qui ne sont pas propres à Android (résultats, gros d
 | `windows/installer/picquery.iss`, `windows/runner/*` | Nom « PicQuery Perso », identifiant d'installation distinct, installateur en français |
 | `lib/src/utils/app_data_dir.dart` (+ `app_startup`, `settings_store`, `app_logger`, `index_backup`) | Dossier de données propre sur ordinateur |
 | `lib/src/services/update_service.dart` | Pas de proposition de mise à jour vers l'officielle |
+| `lib/src/engine/ort_engine.dart`, `lib/src/widgets/compute_backend_tile.dart` | Choix du moteur de calcul (Auto / CPU / GPU) |
 | `lib/l10n/*` | Textes en anglais, chinois simplifié et traditionnel |
 
 L'interface de l'appli reste en anglais ou en chinois : PicQuery n'a pas de traduction française.

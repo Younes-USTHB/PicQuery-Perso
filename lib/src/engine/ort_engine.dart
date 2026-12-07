@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:logging/logging.dart';
+import 'package:picquery_app/src/engine/models.dart';
 import 'package:picquery_app/src/engine/clip_tokenizer.dart';
 import 'package:picquery_app/src/engine/image_preprocess.dart';
 
@@ -59,7 +60,21 @@ void _validateEmbedding(
 /// Select the execution providers to request for a session, based on the
 /// platform and what the runtime reports as available. Mirrors the platform
 /// matrix of the Rust `init_ort_environment`.
-List<OrtProvider> _preferredProviders(Set<OrtProvider> available) {
+List<OrtProvider> _preferredProviders(
+  Set<OrtProvider> available, [
+  ComputeBackend backend = ComputeBackend.auto,
+]) {
+  if (backend == ComputeBackend.cpu && available.contains(OrtProvider.CPU)) {
+    return const [OrtProvider.CPU];
+  }
+  if (backend == ComputeBackend.gpu) {
+    final gpu = <OrtProvider>[
+      if (Platform.isWindows) OrtProvider.DIRECT_ML,
+      if (Platform.isIOS || Platform.isMacOS) OrtProvider.CORE_ML,
+    ].where(available.contains).toList();
+    if (gpu.isNotEmpty) return [...gpu, OrtProvider.CPU];
+  }
+
   // This graph is split into 83 CoreML partitions, while XNNPACK is also much
   // slower than the CPU EP in the matching macOS integration benchmark.
   if (Platform.isMacOS && available.contains(OrtProvider.CPU)) {
@@ -103,10 +118,13 @@ class OrtEngine {
 
   List<OrtProvider> get activeProviders => _activeProviders;
 
+  /// Chosen in Settings; read when the models are loaded at startup.
+  ComputeBackend computeBackend = ComputeBackend.auto;
+
   Future<OrtSessionOptions?> _sessionOptions({bool clip = false}) async {
     try {
       final available = (await OnnxRuntime().getAvailableProviders()).toSet();
-      _activeProviders = _preferredProviders(available);
+      _activeProviders = _preferredProviders(available, computeBackend);
       _log.info(
         'Available execution providers: $available; using: $_activeProviders.',
       );

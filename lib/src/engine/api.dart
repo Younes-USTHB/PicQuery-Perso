@@ -68,6 +68,15 @@ Stream<IndexProgress> indexImages({
   incremental: incremental,
 );
 
+/// Where the image model should run; applied when the models are loaded.
+void setComputeBackend(ComputeBackend backend) =>
+    OrtEngine.instance.computeBackend = backend;
+
+/// Execution providers actually used by the image model, e.g. "DIRECT_ML,
+/// CPU". Empty before the models are loaded.
+String activeComputeProviders() =>
+    OrtEngine.instance.activeProviders.map((p) => p.name).join(', ');
+
 /// File paths already indexed in an album.
 Set<String> getIndexedPaths(int albumId) =>
     Db.instance.getIndexedFilePaths(albumId).toSet();
